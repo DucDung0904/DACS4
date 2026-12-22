@@ -2,6 +2,9 @@ package com.vku.pulseoj.frontend.ui.master;
 
 import com.vku.pulseoj.backend.master.MasterBackendController;
 import com.vku.pulseoj.common.dto.ContestantDTO;
+import com.vku.pulseoj.frontend.ui.theme.PulseComponents;
+import com.vku.pulseoj.frontend.ui.theme.PulseIcons;
+import com.vku.pulseoj.frontend.ui.theme.PulseTheme;
 import net.miginfocom.swing.MigLayout;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +26,7 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -53,26 +57,28 @@ public class ContestantManagementPanel extends JPanel {
     private final MasterBackendController controller;
     private final DefaultTableModel tableModel;
     private final JTable table;
-    private final JLabel lblStats = new JLabel("Tổng số thí sinh: 0 | Đang hoạt động: 0 | Bị khóa: 0");
+    private final PulseComponents.PillLabel lblStats = new PulseComponents.PillLabel("Tổng số thí sinh: 0 | Đang hoạt động: 0 | Bị khóa: 0");
 
     private final JTextField txtUsername = new JTextField(15);
     private final JPasswordField txtPassword = new JPasswordField(15);
     private final JTextField txtFullName = new JTextField(15);
-    private final JButton btnCreate = new JButton("+ Tạo Tài Khoản Thí Sinh");
-    private final JButton btnBatchCreate = new JButton("+ Tạo Hàng Loạt");
+    private final JButton btnCreate = new JButton("Tạo Tài Khoản Thí Sinh");
+    private final JButton btnBatchCreate = new JButton("Tạo Hàng Loạt");
     private final JButton btnResetPassword = new JButton("Cấp Lại Mật Khẩu");
-    private final JButton btnToggleLock = new JButton("■ Khóa / Mở Khóa");
-    private final JButton btnRefresh = new JButton("► Làm Mới Danh Sách");
+    private final JButton btnToggleLock = new JButton("Khóa / Mở Khóa");
+    private final JButton btnRefresh = new JButton("Làm Mới Danh Sách");
 
     public ContestantManagementPanel(MasterBackendController controller) {
         this.controller = controller;
-        setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        setLayout(new BorderLayout(12, 12));
+        setBackground(PulseTheme.BG_CANVAS);
+        setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
         // Top Summary Bar
-        JPanel topBar = new JPanel(new MigLayout("insets 4 8 8 8, fillx", "[grow][]", "[]"));
-        lblStats.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblStats.setForeground(new Color(51, 65, 85));
+        JPanel topBar = new JPanel(new MigLayout("insets 0, fillx", "[grow][]", "[]"));
+        topBar.setOpaque(false);
+        lblStats.setPillStyle(PulseTheme.BG_SURFACE, PulseTheme.TEXT_SECONDARY, PulseTheme.BORDER_LIGHT, PulseTheme.PRIMARY);
+        lblStats.setFont(PulseTheme.FONT_LABEL);
         topBar.add(lblStats, "align left");
         add(topBar, BorderLayout.NORTH);
 
@@ -86,81 +92,92 @@ public class ContestantManagementPanel extends JPanel {
         };
         table = new JTable(tableModel);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.setRowHeight(30);
+        PulseTheme.styleTable(table, 36);
+        table.getColumnModel().getColumn(0).setMaxWidth(72);
+        table.getColumnModel().getColumn(0).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.CENTER, true, PulseTheme.TEXT_MUTED));
+        table.getColumnModel().getColumn(1).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.LEFT, true, PulseTheme.TEXT_PRIMARY));
+        table.getColumnModel().getColumn(3).setPreferredWidth(120);
+        table.getColumnModel().getColumn(3).setMaxWidth(150);
 
-        // Status Column Renderer with soft colored pills
-        table.getColumnModel().getColumn(3).setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                if (!isSelected) {
-                    if (value != null) {
-                        String status = value.toString();
-                        if ("ACTIVE".equalsIgnoreCase(status) || "HOẠT ĐỘNG".equalsIgnoreCase(status)) {
-                            c.setForeground(new Color(22, 101, 52)); // Deep green
-                            c.setBackground(new Color(220, 252, 231)); // Soft green
-                        } else {
-                            c.setForeground(new Color(153, 27, 27)); // Deep red
-                            c.setBackground(new Color(254, 226, 226)); // Soft red
-                        }
-                        c.setFont(c.getFont().deriveFont(Font.BOLD, 12f));
-                    } else {
-                        c.setForeground(table.getForeground());
-                        c.setBackground(table.getBackground());
-                    }
-                }
-                return c;
+        // Status Column Renderer with crisp rounded pills
+        table.getColumnModel().getColumn(3).setCellRenderer(new PulseComponents.BadgeCellRenderer(value -> {
+            if (value == null) return null;
+            String status = value.toString();
+            if ("ACTIVE".equalsIgnoreCase(status) || "HOẠT ĐỘNG".equalsIgnoreCase(status)) {
+                return new PulseComponents.BadgeCellRenderer.BadgeSpec(
+                        status, PulseTheme.SUCCESS_SOFT_BG, PulseTheme.SUCCESS_SOFT_FG, PulseTheme.SUCCESS_SOFT_BORDER, PulseTheme.SUCCESS);
             }
-        });
+            return new PulseComponents.BadgeCellRenderer.BadgeSpec(
+                    status, PulseTheme.DANGER_SOFT_BG, PulseTheme.DANGER_SOFT_FG, PulseTheme.DANGER_SOFT_BORDER, PulseTheme.DANGER);
+        }, SwingConstants.CENTER));
 
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setBorder(BorderFactory.createLineBorder(new Color(226, 232, 240), 1));
-        add(scrollPane, BorderLayout.CENTER);
+        PulseTheme.styleBorderlessScrollPane(scrollPane);
+        PulseComponents.SectionCard tableCard = new PulseComponents.SectionCard(
+                "Danh Sách Tài Khoản Thí Sinh",
+                PulseIcons.users(15, PulseTheme.PRIMARY),
+                scrollPane
+        );
+        add(tableCard, BorderLayout.CENTER);
 
         // 2. Bottom Input Panel for adding contestants
-        JPanel bottomPanel = new JPanel(new MigLayout("insets 12 16 12 16, gap 10", "[][grow][][grow][][grow][]", "[]"));
-        bottomPanel.setBackground(new Color(248, 250, 252));
-        bottomPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder("Đăng Ký Thí Sinh Mới (Lưu Bền Vững Vào Neon Cloud PostgreSQL)"),
-                BorderFactory.createEmptyBorder(6, 6, 6, 6)
-        ));
+        JPanel formInner = new JPanel(new MigLayout("insets 12 16 12 16, gap 10", "[][grow][][grow][][grow][]", "[]"));
+        formInner.setOpaque(false);
 
-        bottomPanel.add(new JLabel("Tên đăng nhập:"));
-        bottomPanel.add(txtUsername, "growx");
-        bottomPanel.add(new JLabel("Mật khẩu:"));
-        bottomPanel.add(txtPassword, "growx");
-        bottomPanel.add(new JLabel("Họ tên:"));
-        bottomPanel.add(txtFullName, "growx");
+        PulseTheme.styleTextField(txtUsername, "VD: team_vku_01");
+        PulseTheme.stylePasswordField(txtPassword, "Nhập mật khẩu...");
+        PulseTheme.styleTextField(txtFullName, "VD: Đội Thi VKU 01");
 
-        btnCreate.setBackground(new Color(37, 99, 235)); // Vibrant blue
-        btnCreate.setForeground(Color.WHITE);
-        btnCreate.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        bottomPanel.add(btnCreate, "wrap");
+        JLabel lblU = new JLabel("Tên đăng nhập:");
+        PulseTheme.styleFieldLabel(lblU);
+        JLabel lblP = new JLabel("Mật khẩu:");
+        PulseTheme.styleFieldLabel(lblP);
+        JLabel lblF = new JLabel("Họ tên:");
+        PulseTheme.styleFieldLabel(lblF);
+
+        formInner.add(lblU);
+        formInner.add(txtUsername, "growx");
+        formInner.add(lblP);
+        formInner.add(txtPassword, "growx");
+        formInner.add(lblF);
+        formInner.add(txtFullName, "growx");
+
+        PulseTheme.stylePrimaryButton(btnCreate);
+        PulseTheme.setIcon(btnCreate, PulseIcons.plus(13, Color.WHITE));
+        formInner.add(btnCreate, "wrap");
+
+        PulseComponents.SectionCard bottomCard = new PulseComponents.SectionCard(
+                "Đăng Ký Thí Sinh Mới (Lưu Bền Vững Vào Neon Cloud PostgreSQL)",
+                PulseIcons.plus(14, PulseTheme.PRIMARY),
+                formInner
+        );
 
         // Action toolbar
-        JPanel actionPanel = new JPanel(new MigLayout("insets 8 4 4 4, gap 10"));
-        btnBatchCreate.setBackground(new Color(5, 150, 105));
-        btnBatchCreate.setForeground(Color.WHITE);
-        btnBatchCreate.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        JPanel actionPanel = new JPanel(new MigLayout("insets 10 0 0 0, gap 8"));
+        actionPanel.setOpaque(false);
 
-        btnResetPassword.setBackground(new Color(217, 119, 6));
-        btnResetPassword.setForeground(Color.WHITE);
-        btnResetPassword.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        PulseTheme.styleSoftButton(btnBatchCreate, PulseTheme.SUCCESS_SOFT_BG, PulseTheme.SUCCESS_SOFT_FG, PulseTheme.SUCCESS_SOFT_BORDER);
+        PulseTheme.setIcon(btnBatchCreate, PulseIcons.plus(13, PulseTheme.SUCCESS_SOFT_FG));
 
-        btnToggleLock.setBackground(new Color(239, 68, 68)); // Red
-        btnToggleLock.setForeground(Color.WHITE);
-        btnToggleLock.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        PulseTheme.styleSoftButton(btnResetPassword, PulseTheme.WARNING_SOFT_BG, PulseTheme.WARNING_SOFT_FG, PulseTheme.WARNING_SOFT_BORDER);
+        PulseTheme.setIcon(btnResetPassword, PulseIcons.key(14, PulseTheme.WARNING_SOFT_FG));
 
-        btnRefresh.setBackground(new Color(241, 245, 249));
-        btnRefresh.setForeground(new Color(51, 65, 85));
+        PulseTheme.styleSoftButton(btnToggleLock, PulseTheme.DANGER_SOFT_BG, PulseTheme.DANGER_SOFT_FG, PulseTheme.DANGER_SOFT_BORDER);
+        PulseTheme.setIcon(btnToggleLock, PulseIcons.lock(14, PulseTheme.DANGER_SOFT_FG));
+
+        PulseTheme.styleSecondaryButton(btnRefresh);
+        PulseTheme.setIcon(btnRefresh, PulseIcons.refresh(13, PulseTheme.TEXT_SECONDARY));
 
         actionPanel.add(btnBatchCreate);
         actionPanel.add(btnResetPassword);
         actionPanel.add(btnToggleLock);
         actionPanel.add(btnRefresh);
 
-        JPanel southContainer = new JPanel(new BorderLayout());
-        southContainer.add(bottomPanel, BorderLayout.CENTER);
+        JPanel southContainer = new JPanel(new BorderLayout(0, 0));
+        southContainer.setOpaque(false);
+        southContainer.add(bottomCard, BorderLayout.CENTER);
         southContainer.add(actionPanel, BorderLayout.SOUTH);
         add(southContainer, BorderLayout.SOUTH);
 
@@ -193,7 +210,7 @@ public class ContestantManagementPanel extends JPanel {
                                 c.getCreatedAt() != null ? c.getCreatedAt().toString() : "N/A"
                         });
                     }
-                    lblStats.setText(String.format("Tổng số thí sinh: %d  |  ● Đang hoạt động: %d  |  ● Bị khóa: %d",
+                    lblStats.setText(String.format("Tổng số thí sinh: %d  |  Đang hoạt động: %d  |  Bị khóa: %d",
                             contestants.size(), activeCount, lockedCount));
                 });
             } catch (Exception ex) {
@@ -275,19 +292,28 @@ public class ContestantManagementPanel extends JPanel {
 
         JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this),
                 "Cấp Lại Mật Khẩu — " + username, JDialog.ModalityType.APPLICATION_MODAL);
-        dialog.setLayout(new MigLayout("insets 16, gap 10", "[right][grow,fill]", "[]"));
+        dialog.setLayout(new BorderLayout(0, 0));
+
+        JPanel body = new JPanel(new MigLayout("insets 18 20 14 20, gap 10", "[right][grow,fill]", "[]"));
+        body.setBackground(PulseTheme.BG_SURFACE);
 
         JRadioButton radManual = new JRadioButton("Nhập mật khẩu thủ công:", true);
         JRadioButton radAuto = new JRadioButton("Tự động sinh mật khẩu ngẫu nhiên:");
+        radManual.setOpaque(false);
+        radAuto.setOpaque(false);
         ButtonGroup group = new ButtonGroup();
         group.add(radManual);
         group.add(radAuto);
 
         JPasswordField txtNewPass = new JPasswordField(18);
+        PulseTheme.stylePasswordField(txtNewPass, "Nhập mật khẩu mới...");
         JTextField txtGenerated = new JTextField(generateRandomPassword(10), 18);
+        PulseTheme.styleTextField(txtGenerated, null);
+        txtGenerated.setFont(PulseTheme.FONT_MONO);
         txtGenerated.setEditable(false);
         txtGenerated.setEnabled(false);
         JButton btnRegenerate = new JButton("Sinh Lại");
+        PulseTheme.styleSecondaryButton(btnRegenerate);
         btnRegenerate.setEnabled(false);
 
         radManual.addActionListener(ev -> {
@@ -303,22 +329,27 @@ public class ContestantManagementPanel extends JPanel {
         btnRegenerate.addActionListener(ev -> txtGenerated.setText(generateRandomPassword(10)));
 
         JPanel autoPanel = new JPanel(new MigLayout("insets 0, gap 6", "[grow,fill][]", "[]"));
+        autoPanel.setOpaque(false);
         autoPanel.add(txtGenerated, "growx");
         autoPanel.add(btnRegenerate);
 
-        dialog.add(new JLabel("Tài Khoản:"));
-        dialog.add(new JLabel(username + " (ID: " + id + ")"), "wrap");
-        dialog.add(radManual);
-        dialog.add(txtNewPass, "wrap");
-        dialog.add(radAuto);
-        dialog.add(autoPanel, "wrap");
+        JLabel lblAccountTag = new JLabel("Tài Khoản:");
+        PulseTheme.styleFieldLabel(lblAccountTag);
+        JLabel lblAccountVal = new JLabel(username + " (ID: " + id + ")");
+        lblAccountVal.setFont(PulseTheme.FONT_BODY_BOLD);
+
+        body.add(lblAccountTag);
+        body.add(lblAccountVal, "wrap");
+        body.add(radManual);
+        body.add(txtNewPass, "wrap");
+        body.add(radAuto);
+        body.add(autoPanel, "wrap");
 
         JButton btnConfirm = new JButton("Lưu Mật Khẩu Mới");
-        btnConfirm.setBackground(new Color(217, 119, 6));
-        btnConfirm.setForeground(Color.WHITE);
-        btnConfirm.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        PulseTheme.styleWarningButton(btnConfirm);
 
         JButton btnCancel = new JButton("Hủy");
+        PulseTheme.styleSecondaryButton(btnCancel);
         btnCancel.addActionListener(ev -> dialog.dispose());
 
         btnConfirm.addActionListener(ev -> {
@@ -356,10 +387,13 @@ public class ContestantManagementPanel extends JPanel {
             });
         });
 
-        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        JPanel btnRow = new JPanel(new MigLayout("insets 10 20 12 20, gap 8, fillx", "push[][]", "[]"));
+        btnRow.setBackground(PulseTheme.BG_SUBTLE);
+        btnRow.setBorder(PulseTheme.subtleMatteTop());
         btnRow.add(btnCancel);
         btnRow.add(btnConfirm);
-        dialog.add(btnRow, "span 2, align right");
+        dialog.add(body, BorderLayout.CENTER);
+        dialog.add(btnRow, BorderLayout.SOUTH);
 
         dialog.pack();
         dialog.setLocationRelativeTo(this);
@@ -390,19 +424,23 @@ public class ContestantManagementPanel extends JPanel {
     private void showBatchCreateDialog() {
         JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this),
                 "Tạo Tài Khoản Thí Sinh Hàng Loạt", JDialog.ModalityType.APPLICATION_MODAL);
-        dialog.setLayout(new BorderLayout(10, 10));
+        dialog.setLayout(new BorderLayout(0, 0));
 
         JTabbedPane modeTabs = new JTabbedPane();
+        PulseTheme.styleSubTabbedPane(modeTabs);
 
         // Tab 1: Prefix + Count
-        JPanel prefixPanel = new JPanel(new MigLayout("insets 14, gap 10", "[right][grow,fill]", "[]"));
+        JPanel prefixPanel = new JPanel(new MigLayout("insets 16 18 16 18, gap 10", "[right][grow,fill]", "[]"));
+        prefixPanel.setBackground(PulseTheme.BG_SURFACE);
         JTextField txtPrefix = new JTextField("team_vku_", 18);
+        PulseTheme.styleTextField(txtPrefix, "team_vku_");
         JSpinner spnStart = new JSpinner(new SpinnerNumberModel(1, 0, 9999, 1));
         JSpinner spnCount = new JSpinner(new SpinnerNumberModel(5, 1, 200, 1));
         JTextField txtNamePrefix = new JTextField("Đội Thi VKU ", 18);
-        JLabel lblPreview = new JLabel();
-        lblPreview.setForeground(new Color(37, 99, 235));
-        lblPreview.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        PulseTheme.styleTextField(txtNamePrefix, "Đội Thi VKU ");
+        PulseComponents.PillLabel lblPreview = new PulseComponents.PillLabel();
+        lblPreview.setPillStyle(PulseTheme.PRIMARY_SOFT_BG, PulseTheme.PRIMARY_SOFT_FG, PulseTheme.PRIMARY_SOFT_BORDER);
+        lblPreview.setFont(PulseTheme.FONT_LABEL);
 
         Runnable updatePreview = () -> {
             String prefix = txtPrefix.getText().trim();
@@ -435,25 +473,32 @@ public class ContestantManagementPanel extends JPanel {
         modeTabs.addTab("Theo Tiền Tố (Prefix + Số Lượng)", prefixPanel);
 
         // Tab 2: Multi-line username,fullName
-        JPanel listPanel = new JPanel(new MigLayout("insets 14, gap 8", "[grow,fill]", "[][grow]"));
+        JPanel listPanel = new JPanel(new MigLayout("insets 16 18 16 18, gap 8", "[grow,fill]", "[][grow]"));
+        listPanel.setBackground(PulseTheme.BG_SURFACE);
         JLabel lblListHint = new JLabel("Nhập mỗi dòng 1 thí sinh theo dạng: username,fullName (hoặc chỉ username)");
+        PulseTheme.styleHintLabel(lblListHint);
         JTextArea txtBatchLines = new JTextArea(8, 36);
-        txtBatchLines.setFont(new Font("Consolas", Font.PLAIN, 12));
+        txtBatchLines.setFont(PulseTheme.FONT_MONO);
+        txtBatchLines.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
         txtBatchLines.setText("team_vku_01,Đội VKU 01\nteam_vku_02,Đội VKU 02\nteam_vku_03,Đội VKU 03");
+        JScrollPane batchScroll = new JScrollPane(txtBatchLines);
+        PulseTheme.styleScrollPane(batchScroll);
         listPanel.add(lblListHint, "wrap");
-        listPanel.add(new JScrollPane(txtBatchLines), "grow");
+        listPanel.add(batchScroll, "grow");
         modeTabs.addTab("Nhập Danh Sách (username,fullName)", listPanel);
 
         dialog.add(modeTabs, BorderLayout.CENTER);
 
-        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
+        JPanel footer = new JPanel(new MigLayout("insets 10 18 12 18, gap 8, fillx", "push[][]", "[]"));
+        footer.setBackground(PulseTheme.BG_SUBTLE);
+        footer.setBorder(PulseTheme.subtleMatteTop());
         JButton btnCancel = new JButton("Hủy");
+        PulseTheme.styleSecondaryButton(btnCancel);
         btnCancel.addActionListener(ev -> dialog.dispose());
 
-        JButton btnSubmit = new JButton("+ Tạo Hàng Loạt & Sinh Mật Khẩu");
-        btnSubmit.setBackground(new Color(5, 150, 105));
-        btnSubmit.setForeground(Color.WHITE);
-        btnSubmit.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        JButton btnSubmit = new JButton("Tạo Hàng Loạt & Sinh Mật Khẩu");
+        PulseTheme.styleSuccessButton(btnSubmit);
+        PulseTheme.setIcon(btnSubmit, PulseIcons.plus(13, Color.WHITE));
 
         btnSubmit.addActionListener(ev -> {
             List<String[]> entries = new ArrayList<>();
@@ -562,26 +607,37 @@ public class ContestantManagementPanel extends JPanel {
         }
 
         JTable resultTable = new JTable(resultModel);
-        resultTable.setRowHeight(28);
+        PulseTheme.styleTable(resultTable, 32);
 
         JTextArea txtCopyView = new JTextArea(copyBuilder.toString());
         txtCopyView.setEditable(false);
-        txtCopyView.setFont(new Font("Consolas", Font.PLAIN, 12));
+        txtCopyView.setFont(PulseTheme.FONT_MONO);
+        txtCopyView.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
 
         JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Bảng Tài Khoản", new JScrollPane(resultTable));
-        tabs.addTab("Văn Bản Dễ Sao Chép", new JScrollPane(txtCopyView));
+        PulseTheme.styleSubTabbedPane(tabs);
+        JScrollPane resTableScroll = new JScrollPane(resultTable);
+        PulseTheme.styleBorderlessScrollPane(resTableScroll);
+        JScrollPane copyScroll = new JScrollPane(txtCopyView);
+        PulseTheme.styleBorderlessScrollPane(copyScroll);
+        tabs.addTab("Bảng Tài Khoản", resTableScroll);
+        tabs.addTab("Văn Bản Dễ Sao Chép", copyScroll);
 
-        JLabel lblNotice = new JLabel("  Lưu ý: Hãy sao chép danh sách mật khẩu này ngay vì hệ thống chỉ lưu bản băm BCrypt trên Neon DB.");
-        lblNotice.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        lblNotice.setForeground(new Color(180, 83, 9));
-        lblNotice.setBorder(BorderFactory.createEmptyBorder(8, 8, 2, 8));
+        JLabel lblNotice = new JLabel("Lưu ý: Hãy sao chép danh sách mật khẩu này ngay vì hệ thống chỉ lưu bản băm BCrypt trên Neon DB.");
+        lblNotice.setFont(PulseTheme.FONT_LABEL);
+        lblNotice.setForeground(PulseTheme.WARNING_SOFT_FG);
+        lblNotice.setOpaque(true);
+        lblNotice.setBackground(PulseTheme.WARNING_SOFT_BG);
+        lblNotice.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, PulseTheme.WARNING_SOFT_BORDER),
+                BorderFactory.createEmptyBorder(10, 14, 10, 14)
+        ));
 
-        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
+        JPanel footer = new JPanel(new MigLayout("insets 10 16 12 16, gap 8, fillx", "push[][]", "[]"));
+        footer.setBackground(PulseTheme.BG_SUBTLE);
+        footer.setBorder(PulseTheme.subtleMatteTop());
         JButton btnCopyAll = new JButton("Sao Chép Tất Cả");
-        btnCopyAll.setBackground(new Color(37, 99, 235));
-        btnCopyAll.setForeground(Color.WHITE);
-        btnCopyAll.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        PulseTheme.stylePrimaryButton(btnCopyAll);
         btnCopyAll.addActionListener(ev -> {
             copyToClipboard(copyBuilder.toString());
             JOptionPane.showMessageDialog(resultDialog,
@@ -590,6 +646,7 @@ public class ContestantManagementPanel extends JPanel {
         });
 
         JButton btnClose = new JButton("Đóng");
+        PulseTheme.styleSecondaryButton(btnClose);
         btnClose.addActionListener(ev -> resultDialog.dispose());
 
         footer.add(btnCopyAll);

@@ -2,6 +2,9 @@ package com.vku.pulseoj.frontend.ui.master;
 
 import com.vku.pulseoj.common.dto.ProblemDTO;
 import com.vku.pulseoj.common.dto.TestCaseDTO;
+import com.vku.pulseoj.frontend.ui.theme.PulseComponents;
+import com.vku.pulseoj.frontend.ui.theme.PulseIcons;
+import com.vku.pulseoj.frontend.ui.theme.PulseTheme;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.BorderFactory;
@@ -103,7 +106,7 @@ public class ProblemEditorDialog extends JDialog {
 
     private final JTextField txtAvailableFrom = new JTextField(18);
     private final JTextField txtAvailableUntil = new JTextField(18);
-    private final JLabel lblSchedulePreview = new JLabel();
+    private final PulseComponents.PillLabel lblSchedulePreview = new PulseComponents.PillLabel();
 
     private String initialCustomFromText = "";
     private String initialCustomUntilText = "";
@@ -147,8 +150,10 @@ public class ProblemEditorDialog extends JDialog {
     private void initComponents() {
         setLayout(new BorderLayout(0, 0));
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        getContentPane().setBackground(PulseTheme.BG_CANVAS);
 
-        JPanel content = new JPanel(new MigLayout("insets 14 16 10 16, gap 10, fillx", "[grow,fill]", "[]8[]8[grow,fill]8[]"));
+        JPanel content = new JPanel(new MigLayout("insets 14 18 12 18, gap 10, fillx", "[grow,fill]", "[]10[]10[grow,fill]10[]"));
+        content.setBackground(PulseTheme.BG_CANVAS);
 
         // 1. Top Quick Template Bar (Create mode only)
         if (!isEditMode) {
@@ -175,18 +180,19 @@ public class ProblemEditorDialog extends JDialog {
     }
 
     private JPanel buildTemplateBar() {
-        JPanel panel = new JPanel(new MigLayout("insets 10 12 10 12, gap 8, fillx", "[][grow,fill]", "[]4[]"));
-        panel.setBackground(new Color(239, 246, 255));
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(191, 219, 254), 1),
-                BorderFactory.createEmptyBorder(2, 2, 2, 2)
-        ));
+        PulseComponents.RoundedPanel panel = new PulseComponents.RoundedPanel(
+                new MigLayout("insets 12 14 12 14, gap 10, fillx", "[][grow,fill]", "[]6[]")
+        );
+        panel.withCardBackground(PulseTheme.PRIMARY_SOFT_BG);
+        panel.withCardBorderColor(PulseTheme.PRIMARY_SOFT_BORDER);
 
-        JLabel lblTitle = new JLabel("Nạp Đề Mẫu Nhanh (1-Click):");
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        lblTitle.setForeground(new Color(30, 64, 175));
+        JLabel lblTitle = new JLabel("Nạp Đề Mẫu Nhanh (1-Click):", PulseIcons.bolt(14, PulseTheme.PRIMARY_SOFT_FG), JLabel.LEFT);
+        lblTitle.setIconTextGap(6);
+        lblTitle.setFont(PulseTheme.FONT_LABEL);
+        lblTitle.setForeground(PulseTheme.PRIMARY_SOFT_FG);
 
         cmbTemplates = new JComboBox<>();
+        PulseTheme.styleComboBox(cmbTemplates);
         cmbTemplates.addItem(BLANK_TEMPLATE_LABEL);
         for (ProblemTemplates.ProblemTemplate template : ProblemTemplates.getAllTemplates()) {
             cmbTemplates.addItem(template);
@@ -205,9 +211,11 @@ public class ProblemEditorDialog extends JDialog {
         chkIncludeTemplateTests = new JCheckBox("Tự động thêm kèm 6 Test Cases (2 mẫu + 4 ẩn)");
         chkIncludeTemplateTests.setOpaque(false);
         chkIncludeTemplateTests.setEnabled(false);
+        chkIncludeTemplateTests.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 6));
 
         chkOpenVerifyTab = new JCheckBox("Mở tab Kiểm Chứng Bộ Test ngay sau khi lưu");
         chkOpenVerifyTab.setOpaque(false);
+        chkOpenVerifyTab.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 6));
 
         JPanel optionsPanel = new JPanel(new MigLayout("insets 0, gap 16", "[][]", "[]"));
         optionsPanel.setOpaque(false);
@@ -221,62 +229,54 @@ public class ProblemEditorDialog extends JDialog {
     }
 
     private JPanel buildProblemFieldsCard() {
-        JPanel card = new JPanel(new MigLayout("insets 10 12 10 12, gap 10 8, fillx", "[right][180!][right][grow,fill]", "[][]"));
-        card.setBackground(Color.WHITE);
-        card.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(BORDER_SLATE, 1),
-                "Thông Tin Đề Bài"
-        ));
+        JPanel inner = new JPanel(new MigLayout("insets 12 14 12 14, gap 10 8, fillx", "[right][180!][right][grow,fill]", "[][]"));
+        inner.setOpaque(false);
 
         JLabel lblCode = new JLabel("Mã Đề:");
-        lblCode.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        PulseTheme.styleFieldLabel(lblCode);
         JLabel lblTitle = new JLabel("Tên Đề:");
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        PulseTheme.styleFieldLabel(lblTitle);
         JLabel lblTl = new JLabel("Time Limit (ms):");
+        PulseTheme.styleFieldLabel(lblTl);
         JLabel lblMl = new JLabel("Memory Limit (MB):");
+        PulseTheme.styleFieldLabel(lblMl);
 
-        txtCode.putClientProperty("JTextField.placeholderText", "VD: PALINDROME");
-        txtTitle.putClientProperty("JTextField.placeholderText", "VD: Kiểm Tra Chuỗi Đối Xứng");
+        PulseTheme.styleTextField(txtCode, "VD: PALINDROME");
+        PulseTheme.styleTextField(txtTitle, "VD: Kiểm Tra Chuỗi Đối Xứng");
+        PulseTheme.styleTextField(txtTimeLimit, "1000");
+        PulseTheme.styleTextField(txtMemoryLimit, "256");
 
-        card.add(lblCode);
-        card.add(txtCode, "growx");
-        card.add(lblTitle);
-        card.add(txtTitle, "growx, wrap");
+        inner.add(lblCode);
+        inner.add(txtCode, "growx");
+        inner.add(lblTitle);
+        inner.add(txtTitle, "growx, wrap");
 
-        card.add(lblTl);
-        card.add(txtTimeLimit, "growx");
-        card.add(lblMl);
-        card.add(txtMemoryLimit, "w 120!");
-        return card;
+        inner.add(lblTl);
+        inner.add(txtTimeLimit, "growx");
+        inner.add(lblMl);
+        inner.add(txtMemoryLimit, "w 120!");
+        return new PulseComponents.SectionCard("Thông Tin Đề Bài", PulseIcons.document(14, PulseTheme.PRIMARY), inner);
     }
 
     private JPanel buildDescriptionCard() {
-        JPanel card = new JPanel(new BorderLayout(4, 4));
-        card.setBackground(Color.WHITE);
-        card.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(BORDER_SLATE, 1),
-                "Mô Tả Đề Bài (Input / Output / Ràng Buộc / Ví Dụ)"
-        ));
-
         txtDescription.setLineWrap(true);
         txtDescription.setWrapStyleWord(true);
-        txtDescription.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-        txtDescription.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        txtDescription.setFont(PulseTheme.FONT_MONO);
+        txtDescription.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
 
         JScrollPane scroll = new JScrollPane(txtDescription);
         scroll.setPreferredSize(new Dimension(680, 210));
-        scroll.setBorder(BorderFactory.createLineBorder(BORDER_SLATE, 1));
-        card.add(scroll, BorderLayout.CENTER);
-        return card;
+        PulseTheme.styleBorderlessScrollPane(scroll);
+        return new PulseComponents.SectionCard(
+                "Mô Tả Đề Bài (Input / Output / Ràng Buộc / Ví Dụ)",
+                PulseIcons.code(14, PulseTheme.INDIGO),
+                scroll
+        );
     }
 
     private JPanel buildScheduleCard() {
-        JPanel card = new JPanel(new MigLayout("insets 10 12 10 12, gap 6, fillx", "[grow,fill]", "[]4[]4[]4[]8[]"));
-        card.setBackground(CARD_BG);
-        card.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(BORDER_SLATE, 1),
-                "Lịch Mở / Đóng Đề Bài"
-        ));
+        JPanel inner = new JPanel(new MigLayout("insets 12 14 12 14, gap 6, fillx", "[grow,fill]", "[]4[]4[]4[]10[]"));
+        inner.setOpaque(false);
 
         ButtonGroup group = new ButtonGroup();
         group.add(rbAlwaysOpen);
@@ -303,9 +303,7 @@ public class ProblemEditorDialog extends JDialog {
         // Mode 3 row
         JPanel rowMode3 = new JPanel(new MigLayout("insets 0, gap 6", "[][][][][][]", "[]"));
         rowMode3.setOpaque(false);
-        btnDemoPreset.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        btnDemoPreset.setBackground(new Color(224, 242, 254));
-        btnDemoPreset.setForeground(new Color(3, 105, 161));
+        PulseTheme.styleCompactSoftButton(btnDemoPreset, PulseTheme.CYAN_SOFT_BG, PulseTheme.CYAN_SOFT_FG, PulseTheme.CYAN_SOFT_BORDER);
         rowMode3.add(rbDemoSchedule);
         rowMode3.add(spnDelaySeconds);
         rowMode3.add(new JLabel("giây, làm trong"));
@@ -316,43 +314,46 @@ public class ProblemEditorDialog extends JDialog {
         // Mode 4 row
         JPanel rowMode4 = new JPanel(new MigLayout("insets 0, gap 8, fillx", "[][][160!][][160!]", "[]"));
         rowMode4.setOpaque(false);
-        txtAvailableFrom.putClientProperty("JTextField.placeholderText", "yyyy-MM-dd HH:mm");
-        txtAvailableUntil.putClientProperty("JTextField.placeholderText", "yyyy-MM-dd HH:mm");
+        PulseTheme.styleTextField(txtAvailableFrom, "yyyy-MM-dd HH:mm");
+        PulseTheme.styleTextField(txtAvailableUntil, "yyyy-MM-dd HH:mm");
         rowMode4.add(rbCustomRange, "wrap, span 5");
         rowMode4.add(new JLabel("Mở từ:"), "gapleft 22");
         rowMode4.add(txtAvailableFrom, "span 2, growx");
         rowMode4.add(new JLabel("Đóng lúc:"), "gapleft 8");
         rowMode4.add(txtAvailableUntil, "growx");
 
-        lblSchedulePreview.setOpaque(true);
-        lblSchedulePreview.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        lblSchedulePreview.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER_SLATE, 1),
-                BorderFactory.createEmptyBorder(6, 10, 6, 10)
-        ));
+        lblSchedulePreview.setArc(10);
+        lblSchedulePreview.setFont(PulseTheme.FONT_LABEL);
+        lblSchedulePreview.setBorder(BorderFactory.createEmptyBorder(7, 12, 7, 12));
 
-        card.add(rbAlwaysOpen, "wrap");
-        card.add(rowMode2, "wrap");
-        card.add(rowMode3, "wrap");
-        card.add(rowMode4, "wrap");
-        card.add(lblSchedulePreview, "growx");
-        return card;
+        inner.add(rbAlwaysOpen, "wrap");
+        inner.add(rowMode2, "wrap");
+        inner.add(rowMode3, "wrap");
+        inner.add(rowMode4, "wrap");
+        inner.add(lblSchedulePreview, "growx");
+        return new PulseComponents.SectionCard("Lịch Mở / Đóng Đề Bài", PulseIcons.clock(14, PulseTheme.SUCCESS), inner);
     }
 
     private JPanel buildBottomBar() {
-        JPanel bar = new JPanel(new MigLayout("insets 8 16 14 16, gap 10, fillx", "push[][]", "[]"));
-        bar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, BORDER_SLATE));
+        JPanel bar = new JPanel(new MigLayout("insets 10 18 14 18, gap 10, fillx", "push[][]", "[]"));
+        bar.setBackground(PulseTheme.BG_SUBTLE);
+        bar.setBorder(PulseTheme.subtleMatteTop());
 
         JButton btnCancel = new JButton("Hủy");
+        PulseTheme.styleSecondaryButton(btnCancel);
         btnCancel.addActionListener(e -> {
             result = null;
             dispose();
         });
 
-        JButton btnSave = new JButton(isEditMode ? "Lưu Cập Nhật" : "+ Lưu Đề Bài");
-        btnSave.setBackground(isEditMode ? EDIT_AMBER : PRIMARY_BLUE);
-        btnSave.setForeground(Color.WHITE);
-        btnSave.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        JButton btnSave = new JButton(isEditMode ? "Lưu Cập Nhật" : "Lưu Đề Bài");
+        if (isEditMode) {
+            PulseTheme.styleWarningButton(btnSave);
+            PulseTheme.setIcon(btnSave, PulseIcons.check(14, Color.WHITE));
+        } else {
+            PulseTheme.stylePrimaryButton(btnSave);
+            PulseTheme.setIcon(btnSave, PulseIcons.plus(13, Color.WHITE));
+        }
         btnSave.addActionListener(e -> onSave());
         getRootPane().setDefaultButton(btnSave);
 
@@ -555,14 +556,12 @@ public class ProblemEditorDialog extends JDialog {
     }
 
     private void setPreviewOk(String text) {
-        lblSchedulePreview.setBackground(PREVIEW_OK_BG);
-        lblSchedulePreview.setForeground(PREVIEW_OK_FG);
+        lblSchedulePreview.setPillStyle(PulseTheme.SUCCESS_SOFT_BG, PulseTheme.SUCCESS_SOFT_FG, PulseTheme.SUCCESS_SOFT_BORDER);
         lblSchedulePreview.setText(text);
     }
 
     private void setPreviewWarn(String text) {
-        lblSchedulePreview.setBackground(PREVIEW_WARN_BG);
-        lblSchedulePreview.setForeground(PREVIEW_WARN_FG);
+        lblSchedulePreview.setPillStyle(PulseTheme.DANGER_SOFT_BG, PulseTheme.DANGER_SOFT_FG, PulseTheme.DANGER_SOFT_BORDER);
         lblSchedulePreview.setText(text);
     }
 

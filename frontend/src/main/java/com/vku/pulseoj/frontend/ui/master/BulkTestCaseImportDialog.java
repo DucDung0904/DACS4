@@ -1,6 +1,9 @@
 package com.vku.pulseoj.frontend.ui.master;
 
 import com.vku.pulseoj.common.dto.TestCaseDTO;
+import com.vku.pulseoj.frontend.ui.theme.PulseComponents;
+import com.vku.pulseoj.frontend.ui.theme.PulseIcons;
+import com.vku.pulseoj.frontend.ui.theme.PulseTheme;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.BorderFactory;
@@ -21,6 +24,7 @@ import javax.swing.JTextArea;
 import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -148,19 +152,25 @@ public class BulkTestCaseImportDialog extends JDialog {
     private void initComponents() {
         setLayout(new BorderLayout(0, 0));
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        getContentPane().setBackground(PulseTheme.BG_CANVAS);
 
         configureLiveSpinner(spnTextSampleCount, 4);
         configureLiveSpinner(spnFileSampleCount, 4);
 
         JTabbedPane tabbedPane = new JTabbedPane();
+        PulseTheme.styleSubTabbedPane(tabbedPane);
         tabbedPane.addTab("Dán Văn Bản (Smart Block Parser)", buildSmartTextTab());
         tabbedPane.addTab("Nhập Từ File (.in/.out, .inp/.out)", buildFileImportTab());
 
+        PulseComponents.RoundedPanel tabsCard = new PulseComponents.RoundedPanel(new BorderLayout());
+        tabsCard.add(tabbedPane, BorderLayout.CENTER);
+
         JPanel previewPanel = buildPreviewPanel();
 
-        JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, tabbedPane, previewPanel);
+        JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, tabsCard, previewPanel);
+        PulseTheme.styleSplitPane(splitPane);
         splitPane.setResizeWeight(0.48);
-        splitPane.setBorder(BorderFactory.createEmptyBorder(10, 12, 6, 12));
+        splitPane.setBorder(BorderFactory.createEmptyBorder(14, 16, 10, 16));
 
         add(splitPane, BorderLayout.CENTER);
         add(buildBottomBar(), BorderLayout.SOUTH);
@@ -173,18 +183,17 @@ public class BulkTestCaseImportDialog extends JDialog {
     }
 
     private JPanel buildSmartTextTab() {
-        JPanel panel = new JPanel(new MigLayout("insets 10 12 10 12, gap 8, fill", "[grow,fill]", "[]6[grow,fill]8[]"));
+        JPanel panel = new JPanel(new MigLayout("insets 12 14 12 14, gap 8, fill", "[grow,fill]", "[]8[grow,fill]10[]"));
+        panel.setBackground(PulseTheme.BG_SURFACE);
 
         JLabel lblHint = new JLabel(
                 "Dán các block test theo định dạng ===TEST===, ---IN---, ---OUT--- (bắt đầu từ Thứ tự #" + startingTestOrder + "):"
         );
-        lblHint.setForeground(MUTED_TEXT);
-        lblHint.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        PulseTheme.styleHintLabel(lblHint);
 
         JButton btnFillDemo = new JButton("Điền Ví Dụ Mẫu");
-        btnFillDemo.setBackground(new Color(224, 242, 254));
-        btnFillDemo.setForeground(new Color(3, 105, 161));
-        btnFillDemo.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        PulseTheme.styleCompactSoftButton(btnFillDemo, PulseTheme.PRIMARY_SOFT_BG, PulseTheme.PRIMARY_SOFT_FG, PulseTheme.PRIMARY_SOFT_BORDER);
+        PulseTheme.setIcon(btnFillDemo, PulseIcons.bolt(13, PulseTheme.PRIMARY_SOFT_FG));
         btnFillDemo.addActionListener(e -> {
             txtBulkBlocks.setText(DEMO_SMART_TEXT);
             txtBulkBlocks.setCaretPosition(0);
@@ -192,23 +201,26 @@ public class BulkTestCaseImportDialog extends JDialog {
         });
 
         JPanel headerRow = new JPanel(new MigLayout("insets 0, fillx", "[grow,fill][]", "[]"));
+        headerRow.setOpaque(false);
         headerRow.add(lblHint);
         headerRow.add(btnFillDemo);
 
-        txtBulkBlocks.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+        txtBulkBlocks.setFont(PulseTheme.FONT_MONO);
         txtBulkBlocks.setLineWrap(false);
-        txtBulkBlocks.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        txtBulkBlocks.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
         JScrollPane textScroll = new JScrollPane(txtBulkBlocks);
-        textScroll.setBorder(BorderFactory.createLineBorder(BORDER_SLATE, 1));
+        PulseTheme.styleScrollPane(textScroll);
 
         JButton btnParsePreview = new JButton("Phân Tích & Xem Trước");
-        btnParsePreview.setBackground(PRIMARY_BLUE);
-        btnParsePreview.setForeground(Color.WHITE);
-        btnParsePreview.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        PulseTheme.stylePrimaryButton(btnParsePreview);
+        PulseTheme.setIcon(btnParsePreview, PulseIcons.play(11, Color.WHITE));
         btnParsePreview.addActionListener(e -> parseTextBlocksIntoPreview());
 
         JPanel actionRow = new JPanel(new MigLayout("insets 0, gap 8, fillx", "[][][grow,fill][]", "[]"));
-        actionRow.add(new JLabel("Đánh dấu N test đầu là Test Mẫu:"));
+        actionRow.setOpaque(false);
+        JLabel lblSampleN = new JLabel("Đánh dấu N test đầu là Test Mẫu:");
+        lblSampleN.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 6));
+        actionRow.add(lblSampleN);
         actionRow.add(spnTextSampleCount);
         actionRow.add(new JLabel());
         actionRow.add(btnParsePreview);
@@ -220,38 +232,39 @@ public class BulkTestCaseImportDialog extends JDialog {
     }
 
     private JPanel buildFileImportTab() {
-        JPanel panel = new JPanel(new MigLayout("insets 14 14 14 14, gap 10, fillx", "[grow,fill]", "[]8[]8[]push"));
+        JPanel panel = new JPanel(new MigLayout("insets 16 16 16 16, gap 10, fillx", "[grow,fill]", "[]10[]10[]push"));
+        panel.setBackground(PulseTheme.BG_SURFACE);
 
         JLabel lblGuide = new JLabel(
                 "<html>Chọn thư mục chứa bộ test hoặc chọn nhiều file lẻ. Hệ thống tự động ghép cặp cùng tên gốc "
                         + "(ví dụ: <b>01.in</b> + <b>01.out</b>, <b>test1.inp</b> + <b>test1.out</b>) theo thứ tự tự nhiên.</html>"
         );
-        lblGuide.setForeground(MUTED_TEXT);
+        lblGuide.setForeground(PulseTheme.TEXT_SECONDARY);
 
         JButton btnChooseFolder = new JButton("Chọn Thư Mục Chứa Test...");
-        btnChooseFolder.setBackground(PRIMARY_BLUE);
-        btnChooseFolder.setForeground(Color.WHITE);
-        btnChooseFolder.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        PulseTheme.stylePrimaryButton(btnChooseFolder);
+        PulseTheme.setIcon(btnChooseFolder, PulseIcons.folder(14, Color.WHITE));
         btnChooseFolder.addActionListener(e -> chooseDirectoryAndImport());
 
         JButton btnChooseFiles = new JButton("Chọn Nhiều File...");
-        btnChooseFiles.setBackground(new Color(14, 116, 144));
-        btnChooseFiles.setForeground(Color.WHITE);
-        btnChooseFiles.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        PulseTheme.styleSoftButton(btnChooseFiles, PulseTheme.CYAN_SOFT_BG, PulseTheme.CYAN_SOFT_FG, PulseTheme.CYAN_SOFT_BORDER);
+        PulseTheme.setIcon(btnChooseFiles, PulseIcons.document(14, PulseTheme.CYAN_SOFT_FG));
         btnChooseFiles.addActionListener(e -> chooseMultipleFilesAndImport());
 
         JPanel buttonRow = new JPanel(new MigLayout("insets 0, gap 10", "[][][][grow,fill]", "[]"));
+        buttonRow.setOpaque(false);
         buttonRow.add(btnChooseFolder);
         buttonRow.add(btnChooseFiles);
         buttonRow.add(new JLabel("Đánh dấu N test đầu là Test Mẫu:"), "gapleft 12");
         buttonRow.add(spnFileSampleCount, "w 70!");
 
         lblFileSourceSummary.setOpaque(true);
-        lblFileSourceSummary.setBackground(CARD_BG);
-        lblFileSourceSummary.setForeground(new Color(30, 41, 59));
+        lblFileSourceSummary.setBackground(PulseTheme.BG_SUBTLE);
+        lblFileSourceSummary.setForeground(PulseTheme.TEXT_PRIMARY);
+        lblFileSourceSummary.setFont(PulseTheme.FONT_SUBTITLE);
         lblFileSourceSummary.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER_SLATE, 1),
-                BorderFactory.createEmptyBorder(8, 10, 8, 10)
+                BorderFactory.createLineBorder(PulseTheme.BORDER_LIGHT, 1),
+                BorderFactory.createEmptyBorder(10, 12, 10, 12)
         ));
 
         panel.add(lblGuide, "wrap");
@@ -261,43 +274,24 @@ public class BulkTestCaseImportDialog extends JDialog {
     }
 
     private JPanel buildPreviewPanel() {
-        JPanel panel = new JPanel(new BorderLayout(6, 6));
-        panel.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(BORDER_SLATE, 1),
-                "Xem Trước Danh Sách Test Cases Sẽ Nhập"
-        ));
-
         previewTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        previewTable.setRowHeight(28);
+        PulseTheme.styleTable(previewTable, 34);
         previewTable.getColumnModel().getColumn(0).setPreferredWidth(70);
-        previewTable.getColumnModel().getColumn(1).setPreferredWidth(115);
+        previewTable.getColumnModel().getColumn(0).setMaxWidth(80);
+        previewTable.getColumnModel().getColumn(0).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.CENTER, true, PulseTheme.TEXT_MUTED));
+        previewTable.getColumnModel().getColumn(1).setPreferredWidth(135);
         previewTable.getColumnModel().getColumn(2).setPreferredWidth(300);
         previewTable.getColumnModel().getColumn(3).setPreferredWidth(300);
 
-        previewTable.getColumnModel().getColumn(1).setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                if (!isSelected && value != null) {
-                    String text = value.toString();
-                    if (text.contains("MẪU")) {
-                        c.setForeground(new Color(3, 105, 161));
-                        c.setBackground(new Color(224, 242, 254));
-                    } else {
-                        c.setForeground(new Color(180, 83, 9));
-                        c.setBackground(new Color(254, 243, 199));
-                    }
-                    c.setFont(c.getFont().deriveFont(Font.BOLD, 11f));
-                }
-                return c;
-            }
-        });
+        previewTable.getColumnModel().getColumn(1).setCellRenderer(PulseComponents.createTestTypeBadgeRenderer());
 
         DefaultTableCellRenderer snippetRenderer = new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                Component c = super.getTableCellRendererComponent(table, value, isSelected, false, row, column);
                 if (c instanceof JLabel label) {
+                    label.setFont(PulseTheme.FONT_MONO);
                     String raw = (value != null) ? value.toString() : "";
                     label.setToolTipText(raw.isEmpty() ? null : "<html><pre>" + escapeHtml(raw) + "</pre></html>");
                 }
@@ -308,27 +302,31 @@ public class BulkTestCaseImportDialog extends JDialog {
         previewTable.getColumnModel().getColumn(3).setCellRenderer(snippetRenderer);
 
         JScrollPane tableScroll = new JScrollPane(previewTable);
-        tableScroll.setBorder(BorderFactory.createLineBorder(BORDER_SLATE, 1));
-        panel.add(tableScroll, BorderLayout.CENTER);
-        return panel;
+        PulseTheme.styleBorderlessScrollPane(tableScroll);
+        return new PulseComponents.SectionCard(
+                "Xem Trước Danh Sách Test Cases Sẽ Nhập",
+                PulseIcons.list(14, PulseTheme.SUCCESS),
+                tableScroll
+        );
     }
 
     private JPanel buildBottomBar() {
-        JPanel bar = new JPanel(new MigLayout("insets 8 14 12 14, gap 10, fillx", "[grow,fill][][]", "[]"));
-        bar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, BORDER_SLATE));
+        JPanel bar = new JPanel(new MigLayout("insets 10 16 14 16, gap 10, fillx", "[grow,fill][][]", "[]"));
+        bar.setBackground(PulseTheme.BG_SUBTLE);
+        bar.setBorder(PulseTheme.subtleMatteTop());
 
-        lblPreviewStatus.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        lblPreviewStatus.setForeground(MUTED_TEXT);
+        lblPreviewStatus.setFont(PulseTheme.FONT_LABEL);
+        lblPreviewStatus.setForeground(PulseTheme.TEXT_MUTED);
 
         JButton btnCancel = new JButton("Hủy");
+        PulseTheme.styleSecondaryButton(btnCancel);
         btnCancel.addActionListener(e -> {
             result = null;
             dispose();
         });
 
-        btnSaveAll.setBackground(SUCCESS_GREEN);
-        btnSaveAll.setForeground(Color.WHITE);
-        btnSaveAll.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        PulseTheme.styleSuccessButton(btnSaveAll);
+        PulseTheme.setIcon(btnSaveAll, PulseIcons.check(14, Color.WHITE));
         btnSaveAll.setEnabled(false);
         btnSaveAll.addActionListener(e -> {
             if (parsedTests.isEmpty()) {

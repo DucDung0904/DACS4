@@ -7,6 +7,9 @@ import com.vku.pulseoj.common.dto.SubmissionDTO;
 import com.vku.pulseoj.common.dto.TestCaseDTO;
 import com.vku.pulseoj.common.enums.Language;
 import com.vku.pulseoj.common.enums.Verdict;
+import com.vku.pulseoj.frontend.ui.theme.PulseComponents;
+import com.vku.pulseoj.frontend.ui.theme.PulseIcons;
+import com.vku.pulseoj.frontend.ui.theme.PulseTheme;
 import net.miginfocom.swing.MigLayout;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
@@ -30,6 +33,7 @@ import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -88,14 +92,14 @@ public class ProblemManagementPanel extends JPanel {
     private final JComboBox<String> cbStatusFilter = new JComboBox<>(
             new String[]{FILTER_ALL, FILTER_OPEN, FILTER_UPCOMING, FILTER_CLOSED}
     );
-    private final JLabel lblStats = new JLabel("Tổng: 0 đề | Đang mở: 0 | Hẹn giờ: 0");
-    private final JButton btnQuickDemo = new JButton("⚡ Tạo Nhanh Đề Mẫu (Demo)");
-    private final JButton btnRefresh = new JButton("↻ Làm Mới");
+    private final PulseComponents.PillLabel lblStats = new PulseComponents.PillLabel("Tổng: 0 đề | Đang mở: 0 | Hẹn giờ: 0");
+    private final JButton btnQuickDemo = new JButton("Tạo Nhanh Đề Mẫu (Demo)");
+    private final JButton btnRefresh = new JButton("Làm Mới");
 
     // Left problem list & actions
     private final DefaultTableModel problemsModel;
     private final JTable problemsTable;
-    private final JButton btnNewProblem = new JButton("+ Tạo Đề");
+    private final JButton btnNewProblem = new JButton("Tạo Đề");
     private final JButton btnEditProblem = new JButton("Sửa Đề");
     private final JButton btnDeleteProblem = new JButton("Xóa Đề");
     private final JButton btnOpenNow = new JButton("Mở Ngay");
@@ -103,10 +107,10 @@ public class ProblemManagementPanel extends JPanel {
 
     // Right studio header card
     private final JLabel lblHeaderTitle = new JLabel("Chọn một đề bài từ danh sách bên trái");
-    private final JLabel lblPillTime = new JLabel("⏱ -- ms");
-    private final JLabel lblPillMemory = new JLabel("💾 -- MB");
-    private final JLabel lblPillTests = new JLabel("🧪 0 Tests (0 Mẫu / 0 Ẩn)");
-    private final JLabel lblPillSchedule = new JLabel("Chưa chọn");
+    private final PulseComponents.PillLabel lblPillTime = new PulseComponents.PillLabel("-- ms");
+    private final PulseComponents.PillLabel lblPillMemory = new PulseComponents.PillLabel("-- MB");
+    private final PulseComponents.PillLabel lblPillTests = new PulseComponents.PillLabel("0 Tests (0 Mẫu / 0 Ẩn)");
+    private final PulseComponents.PillLabel lblPillSchedule = new PulseComponents.PillLabel("Chưa chọn");
 
     // Right tabs
     private final JTabbedPane studioTabs = new JTabbedPane();
@@ -121,19 +125,19 @@ public class ProblemManagementPanel extends JPanel {
     private final JTable testCasesTable;
     private final JTextArea txtFullTestInput = new JTextArea();
     private final JTextArea txtFullTestOutput = new JTextArea();
-    private final JButton btnAddTestCase = new JButton("+ Thêm Test");
-    private final JButton btnBulkAddTestCases = new JButton("⚡ Thêm Hàng Loạt");
+    private final JButton btnAddTestCase = new JButton("Thêm Test");
+    private final JButton btnBulkAddTestCases = new JButton("Thêm Hàng Loạt");
     private final JButton btnEditTestCase = new JButton("Sửa Test");
     private final JButton btnDeleteTestCase = new JButton("Xóa Test");
 
     // Tab 3: Author Verification (Dry-Run)
     private final JComboBox<Language> cbVerifyLanguage = new JComboBox<>(Language.values());
     private final JButton btnLoadSampleSolution = new JButton("Nạp Lời Giải Mẫu");
-    private final JButton btnRunVerify = new JButton("▶ Chạy Kiểm Chứng Toàn Bộ Test");
-    private final JButton btnStopVerify = new JButton("■ Dừng");
+    private final JButton btnRunVerify = new JButton("Chạy Kiểm Chứng Toàn Bộ Test");
+    private final JButton btnStopVerify = new JButton("Dừng");
     private final RSyntaxTextArea verifyCodeEditor = new RSyntaxTextArea();
     private final JProgressBar pbVerify = new JProgressBar(0, 100);
-    private final JLabel lblOverallVerdict = new JLabel("Chưa chạy");
+    private final PulseComponents.PillLabel lblOverallVerdict = new PulseComponents.PillLabel("Chưa chạy");
     private final DefaultTableModel verifyResultsModel;
     private final JTable verifyResultsTable;
     private final JTextArea txtVerifyExpected = new JTextArea();
@@ -164,8 +168,9 @@ public class ProblemManagementPanel extends JPanel {
 
     public ProblemManagementPanel(MasterBackendController controller) {
         this.controller = controller;
-        setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        setLayout(new BorderLayout(12, 12));
+        setBackground(PulseTheme.BG_CANVAS);
+        setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
         // Build table models upfront
         String[] problemCols = {"ID", "Mã", "Tên Đề Bài", "TL (ms)", "ML (MB)", "Lịch Mở / Đóng"};
@@ -199,7 +204,8 @@ public class ProblemManagementPanel extends JPanel {
         add(buildTopToolbar(), BorderLayout.NORTH);
 
         JSplitPane mainSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, buildLeftColumn(), buildRightStudio());
-        mainSplit.setResizeWeight(0.38);
+        PulseTheme.styleSplitPane(mainSplit);
+        mainSplit.setResizeWeight(0.44);
         add(mainSplit, BorderLayout.CENTER);
 
         wireEvents();
@@ -265,25 +271,24 @@ public class ProblemManagementPanel extends JPanel {
     }
 
     private JPanel buildTopToolbar() {
-        JPanel toolbar = new JPanel(new MigLayout("insets 8 12 8 12, gap 8, fillx", "[grow,fill][][][][]", "[]"));
-        toolbar.setBackground(Color.WHITE);
-        toolbar.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER_SLATE, 1),
-                BorderFactory.createEmptyBorder(2, 2, 2, 2)
-        ));
+        PulseComponents.RoundedPanel toolbar = new PulseComponents.RoundedPanel(
+                new MigLayout("insets 10 14 10 14, gap 10, fillx", "[grow,fill][][][][]", "[]")
+        );
 
-        txtSearch.putClientProperty("JTextField.placeholderText", "Tìm theo mã đề hoặc tên đề...");
-        txtSearch.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        PulseTheme.styleSearchField(txtSearch, "Tìm theo mã đề hoặc tên đề...");
+        PulseTheme.styleComboBox(cbStatusFilter);
 
-        cbStatusFilter.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lblStats.setPillStyle(PulseTheme.NEUTRAL_SOFT_BG, PulseTheme.NEUTRAL_SOFT_FG, PulseTheme.NEUTRAL_SOFT_BORDER);
+        lblStats.setFont(PulseTheme.FONT_BADGE);
 
-        stylePill(lblStats, new Color(241, 245, 249), new Color(30, 41, 59), new Color(203, 213, 225));
-
-        styleActionButton(btnQuickDemo, new Color(79, 70, 229), Color.WHITE);
+        PulseTheme.styleIndigoButton(btnQuickDemo);
+        PulseTheme.setIcon(btnQuickDemo, PulseIcons.bolt(14, Color.WHITE));
         btnQuickDemo.setToolTipText("Mở trình tạo đề và nạp nhanh 1 trong 4 đề mẫu kèm bộ test + lời giải tham chiếu");
-        styleActionButton(btnRefresh, new Color(241, 245, 249), new Color(30, 41, 59));
 
-        toolbar.add(txtSearch, "growx, minwidth 160");
+        PulseTheme.styleSecondaryButton(btnRefresh);
+        PulseTheme.setIcon(btnRefresh, PulseIcons.refresh(13, PulseTheme.TEXT_SECONDARY));
+
+        toolbar.add(txtSearch, "growx, wmin 160");
         toolbar.add(cbStatusFilter);
         toolbar.add(lblStats);
         toolbar.add(btnQuickDemo);
@@ -292,33 +297,51 @@ public class ProblemManagementPanel extends JPanel {
     }
 
     private JPanel buildLeftColumn() {
-        JPanel leftPanel = new JPanel(new BorderLayout(6, 6));
-        leftPanel.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(BORDER_SLATE, 1),
-                "Danh Sách Đề Bài Kỳ Thi"
-        ));
-        leftPanel.setPreferredSize(new Dimension(490, 560));
+        JPanel inner = new JPanel(new BorderLayout(0, 0));
+        inner.setOpaque(false);
 
         problemsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        problemsTable.setRowHeight(30);
+        PulseTheme.styleTable(problemsTable, 34);
         problemsTable.getColumnModel().getColumn(0).setPreferredWidth(36);
-        problemsTable.getColumnModel().getColumn(1).setPreferredWidth(84);
-        problemsTable.getColumnModel().getColumn(2).setPreferredWidth(155);
-        problemsTable.getColumnModel().getColumn(3).setPreferredWidth(52);
-        problemsTable.getColumnModel().getColumn(4).setPreferredWidth(52);
-        problemsTable.getColumnModel().getColumn(5).setPreferredWidth(145);
+        problemsTable.getColumnModel().getColumn(0).setMaxWidth(48);
+        problemsTable.getColumnModel().getColumn(0).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.CENTER, true, PulseTheme.TEXT_MUTED));
+        problemsTable.getColumnModel().getColumn(1).setPreferredWidth(100);
+        problemsTable.getColumnModel().getColumn(1).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.LEFT, true, PulseTheme.PRIMARY));
+        problemsTable.getColumnModel().getColumn(2).setPreferredWidth(150);
+        problemsTable.getColumnModel().getColumn(3).setPreferredWidth(60);
+        problemsTable.getColumnModel().getColumn(3).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.RIGHT, false, PulseTheme.TEXT_SECONDARY));
+        problemsTable.getColumnModel().getColumn(4).setPreferredWidth(62);
+        problemsTable.getColumnModel().getColumn(4).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.RIGHT, false, PulseTheme.TEXT_SECONDARY));
+        problemsTable.getColumnModel().getColumn(5).setPreferredWidth(125);
         problemsTable.getColumnModel().getColumn(5).setCellRenderer(new ScheduleBadgeCellRenderer());
 
         JScrollPane leftScroll = new JScrollPane(problemsTable);
-        leftScroll.setBorder(BorderFactory.createLineBorder(BORDER_SLATE, 1));
-        leftPanel.add(leftScroll, BorderLayout.CENTER);
+        PulseTheme.styleBorderlessScrollPane(leftScroll);
+        inner.add(leftScroll, BorderLayout.CENTER);
 
-        JPanel leftActions = new JPanel(new MigLayout("insets 6 4 4 4, gap 6, fillx", "[grow,fill][grow,fill][grow,fill]", "[][]"));
-        styleActionButton(btnNewProblem, new Color(37, 99, 235), Color.WHITE);
-        styleActionButton(btnEditProblem, new Color(217, 119, 6), Color.WHITE);
-        styleActionButton(btnDeleteProblem, new Color(220, 38, 38), Color.WHITE);
-        styleActionButton(btnOpenNow, new Color(5, 150, 105), Color.WHITE);
-        styleActionButton(btnCloseNow, new Color(185, 28, 28), Color.WHITE);
+        JPanel leftActions = new JPanel(new MigLayout("insets 10 12 10 12, gap 6, fillx", "[grow,fill][grow,fill][grow,fill]", "[][]"));
+        leftActions.setBackground(PulseTheme.BG_SUBTLE);
+        leftActions.setBorder(PulseTheme.subtleMatteTop());
+
+        PulseTheme.stylePrimaryButton(btnNewProblem);
+        PulseTheme.setIcon(btnNewProblem, PulseIcons.plus(13, Color.WHITE));
+
+        PulseTheme.styleSoftButton(btnEditProblem, PulseTheme.WARNING_SOFT_BG, PulseTheme.WARNING_SOFT_FG, PulseTheme.WARNING_SOFT_BORDER);
+        PulseTheme.setIcon(btnEditProblem, PulseIcons.edit(13, PulseTheme.WARNING_SOFT_FG));
+
+        PulseTheme.styleSoftButton(btnDeleteProblem, PulseTheme.DANGER_SOFT_BG, PulseTheme.DANGER_SOFT_FG, PulseTheme.DANGER_SOFT_BORDER);
+        PulseTheme.setIcon(btnDeleteProblem, PulseIcons.trash(13, PulseTheme.DANGER_SOFT_FG));
+
+        PulseTheme.styleSoftButton(btnOpenNow, PulseTheme.SUCCESS_SOFT_BG, PulseTheme.SUCCESS_SOFT_FG, PulseTheme.SUCCESS_SOFT_BORDER);
+        PulseTheme.setIcon(btnOpenNow, PulseIcons.check(13, PulseTheme.SUCCESS_SOFT_FG));
+
+        PulseTheme.styleSoftButton(btnCloseNow, PulseTheme.DANGER_SOFT_BG, PulseTheme.DANGER_SOFT_FG, PulseTheme.DANGER_SOFT_BORDER);
+        PulseTheme.setIcon(btnCloseNow, PulseIcons.stop(11, PulseTheme.DANGER_SOFT_FG));
+
         btnOpenNow.setToolTipText("Xóa giới hạn thời gian — mở đề ngay cho toàn bộ thí sinh");
         btnCloseNow.setToolTipText("Đặt thời gian đóng về hiện tại — đóng đề ngay lập tức");
 
@@ -327,42 +350,59 @@ public class ProblemManagementPanel extends JPanel {
         leftActions.add(btnDeleteProblem, "wrap");
 
         JPanel quickScheduleRow = new JPanel(new MigLayout("insets 0, gap 6, fillx", "[grow,fill][grow,fill]", "[]"));
+        quickScheduleRow.setOpaque(false);
         quickScheduleRow.add(btnOpenNow);
         quickScheduleRow.add(btnCloseNow);
         leftActions.add(quickScheduleRow, "span 3, growx");
 
-        leftPanel.add(leftActions, BorderLayout.SOUTH);
-        return leftPanel;
+        inner.add(leftActions, BorderLayout.SOUTH);
+
+        PulseComponents.SectionCard leftCard = new PulseComponents.SectionCard(
+                "Danh Sách Đề Bài Kỳ Thi",
+                PulseIcons.document(15, PulseTheme.INDIGO),
+                inner
+        );
+        leftCard.setPreferredSize(new Dimension(540, 560));
+        return leftCard;
     }
 
     private JPanel buildRightStudio() {
-        JPanel rightPanel = new JPanel(new BorderLayout(8, 8));
+        JPanel rightPanel = new JPanel(new BorderLayout(10, 10));
+        rightPanel.setOpaque(false);
         rightPanel.add(buildHeaderCard(), BorderLayout.NORTH);
 
-        studioTabs.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        PulseTheme.styleSubTabbedPane(studioTabs);
         studioTabs.addTab("Nội Dung & Xem Trước (Client Preview)", buildClientPreviewTab());
         studioTabs.addTab("Quản Lý Bộ Test Cases", buildTestCaseManagementTab());
         studioTabs.addTab("Kiểm Chứng Bộ Test (Dry-Run)", buildDryRunVerifyTab());
 
-        rightPanel.add(studioTabs, BorderLayout.CENTER);
+        PulseComponents.RoundedPanel tabsCard = new PulseComponents.RoundedPanel(new BorderLayout());
+        tabsCard.add(studioTabs, BorderLayout.CENTER);
+        rightPanel.add(tabsCard, BorderLayout.CENTER);
         return rightPanel;
     }
 
     private JPanel buildHeaderCard() {
-        JPanel card = new JPanel(new MigLayout("insets 10 14 10 14, gap 8, fillx", "[grow,fill]", "[]6[]"));
-        card.setBackground(Color.WHITE);
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER_SLATE, 1),
-                BorderFactory.createEmptyBorder(2, 2, 2, 2)
-        ));
+        PulseComponents.RoundedPanel card = new PulseComponents.RoundedPanel(
+                new MigLayout("insets 12 16 12 16, gap 8, fillx", "[grow,fill]", "[]8[]")
+        );
 
-        lblHeaderTitle.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        lblHeaderTitle.setFont(new Font(PulseTheme.UI_FONT_FAMILY, Font.BOLD, 16));
         lblHeaderTitle.setForeground(TEXT_DARK);
 
-        stylePill(lblPillTime, new Color(239, 246, 255), new Color(29, 78, 216), new Color(191, 219, 254));
-        stylePill(lblPillMemory, new Color(243, 232, 255), new Color(107, 33, 168), new Color(216, 180, 254));
-        stylePill(lblPillTests, new Color(240, 253, 250), new Color(15, 118, 110), new Color(153, 246, 228));
-        stylePill(lblPillSchedule, new Color(241, 245, 249), new Color(51, 65, 85), new Color(203, 213, 225));
+        lblPillTime.setIcon(PulseIcons.clock(12, PulseTheme.PRIMARY_SOFT_FG));
+        lblPillTime.setIconTextGap(5);
+        stylePill(lblPillTime, PulseTheme.PRIMARY_SOFT_BG, PulseTheme.PRIMARY_SOFT_FG, PulseTheme.PRIMARY_SOFT_BORDER);
+
+        lblPillMemory.setIcon(PulseIcons.server(12, PulseTheme.PURPLE_SOFT_FG));
+        lblPillMemory.setIconTextGap(5);
+        stylePill(lblPillMemory, PulseTheme.PURPLE_SOFT_BG, PulseTheme.PURPLE_SOFT_FG, PulseTheme.PURPLE_SOFT_BORDER);
+
+        lblPillTests.setIcon(PulseIcons.list(12, PulseTheme.CYAN_SOFT_FG));
+        lblPillTests.setIconTextGap(5);
+        stylePill(lblPillTests, PulseTheme.CYAN_SOFT_BG, PulseTheme.CYAN_SOFT_FG, PulseTheme.CYAN_SOFT_BORDER);
+
+        stylePill(lblPillSchedule, PulseTheme.NEUTRAL_SOFT_BG, PulseTheme.NEUTRAL_SOFT_FG, PulseTheme.NEUTRAL_SOFT_BORDER);
 
         JPanel pillsRow = new JPanel(new MigLayout("insets 0, gap 8", "[][][][]", "[]"));
         pillsRow.setOpaque(false);
@@ -371,56 +411,75 @@ public class ProblemManagementPanel extends JPanel {
         pillsRow.add(lblPillTests);
         pillsRow.add(lblPillSchedule);
 
-        card.add(lblHeaderTitle, "growx, minwidth 0, wrap");
+        card.add(lblHeaderTitle, "growx, wmin 0, wrap");
         card.add(pillsRow);
         return card;
     }
 
     private JPanel buildClientPreviewTab() {
-        JPanel panel = new JPanel(new BorderLayout(6, 6));
-        panel.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
+        JPanel panel = new JPanel(new BorderLayout(8, 8));
+        panel.setBackground(PulseTheme.BG_CANVAS);
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         txtPreviewDescription.setEditable(false);
         txtPreviewDescription.setLineWrap(true);
         txtPreviewDescription.setWrapStyleWord(true);
-        txtPreviewDescription.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        txtPreviewDescription.setFont(PulseTheme.FONT_BODY);
+        txtPreviewDescription.setForeground(PulseTheme.TEXT_PRIMARY);
         txtPreviewDescription.setBackground(Color.WHITE);
-        txtPreviewDescription.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        txtPreviewDescription.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
 
         JScrollPane descScroll = new JScrollPane(txtPreviewDescription);
-        descScroll.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(BORDER_SLATE, 1),
-                "Nội Dung Đề Bài (Xem Trước Giao Diện Thí Sinh)"
-        ));
+        PulseTheme.styleBorderlessScrollPane(descScroll);
+        PulseComponents.SectionCard descCard = new PulseComponents.SectionCard(
+                "Nội Dung Đề Bài (Xem Trước Giao Diện Thí Sinh)",
+                PulseIcons.document(14, PulseTheme.PRIMARY),
+                descScroll
+        );
 
-        samplePreviewTable.setRowHeight(32);
+        PulseTheme.styleTable(samplePreviewTable, 34);
         samplePreviewTable.getColumnModel().getColumn(0).setMaxWidth(45);
+        samplePreviewTable.getColumnModel().getColumn(0).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.CENTER, true, PulseTheme.TEXT_MUTED));
         MultiLineCellRenderer sampleRenderer = new MultiLineCellRenderer();
         samplePreviewTable.getColumnModel().getColumn(1).setCellRenderer(sampleRenderer);
         samplePreviewTable.getColumnModel().getColumn(2).setCellRenderer(sampleRenderer);
 
         JScrollPane sampleScroll = new JScrollPane(samplePreviewTable);
-        sampleScroll.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(BORDER_SLATE, 1),
-                "Bộ Test Mẫu Công Khai (Sample Test Cases)"
-        ));
-        sampleScroll.setPreferredSize(new Dimension(420, 190));
+        PulseTheme.styleBorderlessScrollPane(sampleScroll);
+        PulseComponents.SectionCard sampleCard = new PulseComponents.SectionCard(
+                "Bộ Test Mẫu Công Khai (Sample Test Cases)",
+                PulseIcons.list(14, PulseTheme.SUCCESS),
+                sampleScroll
+        );
+        sampleCard.setPreferredSize(new Dimension(420, 195));
 
-        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, descScroll, sampleScroll);
+        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, descCard, sampleCard);
+        PulseTheme.styleSplitPane(split);
         split.setResizeWeight(0.62);
         panel.add(split, BorderLayout.CENTER);
         return panel;
     }
 
     private JPanel buildTestCaseManagementTab() {
-        JPanel panel = new JPanel(new BorderLayout(6, 6));
-        panel.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
+        JPanel panel = new JPanel(new BorderLayout(8, 8));
+        panel.setBackground(PulseTheme.BG_CANVAS);
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JPanel actionBar = new JPanel(new MigLayout("insets 2 2 6 2, gap 8, fillx", "[][][][]push", "[]"));
-        styleActionButton(btnAddTestCase, new Color(5, 150, 105), Color.WHITE);
-        styleActionButton(btnBulkAddTestCases, new Color(79, 70, 229), Color.WHITE);
-        styleActionButton(btnEditTestCase, new Color(14, 116, 144), Color.WHITE);
-        styleActionButton(btnDeleteTestCase, new Color(185, 28, 28), Color.WHITE);
+        JPanel actionBar = new JPanel(new MigLayout("insets 2 0 4 0, gap 8, fillx", "[][][][]push", "[]"));
+        actionBar.setOpaque(false);
+
+        PulseTheme.styleSuccessButton(btnAddTestCase);
+        PulseTheme.setIcon(btnAddTestCase, PulseIcons.plus(13, Color.WHITE));
+
+        PulseTheme.styleSoftButton(btnBulkAddTestCases, PulseTheme.INDIGO_SOFT_BG, PulseTheme.INDIGO_SOFT_FG, PulseTheme.INDIGO_SOFT_BORDER);
+        PulseTheme.setIcon(btnBulkAddTestCases, PulseIcons.bolt(13, PulseTheme.INDIGO_SOFT_FG));
+
+        PulseTheme.styleSoftButton(btnEditTestCase, PulseTheme.CYAN_SOFT_BG, PulseTheme.CYAN_SOFT_FG, PulseTheme.CYAN_SOFT_BORDER);
+        PulseTheme.setIcon(btnEditTestCase, PulseIcons.edit(13, PulseTheme.CYAN_SOFT_FG));
+
+        PulseTheme.styleSoftButton(btnDeleteTestCase, PulseTheme.DANGER_SOFT_BG, PulseTheme.DANGER_SOFT_FG, PulseTheme.DANGER_SOFT_BORDER);
+        PulseTheme.setIcon(btnDeleteTestCase, PulseIcons.trash(13, PulseTheme.DANGER_SOFT_FG));
 
         actionBar.add(btnAddTestCase);
         actionBar.add(btnBulkAddTestCases);
@@ -429,128 +488,156 @@ public class ProblemManagementPanel extends JPanel {
         panel.add(actionBar, BorderLayout.NORTH);
 
         testCasesTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        testCasesTable.setRowHeight(28);
+        PulseTheme.styleTable(testCasesTable, 34);
         testCasesTable.getColumnModel().getColumn(0).setPreferredWidth(65);
-        testCasesTable.getColumnModel().getColumn(1).setPreferredWidth(100);
+        testCasesTable.getColumnModel().getColumn(0).setMaxWidth(80);
+        testCasesTable.getColumnModel().getColumn(0).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.CENTER, true, PulseTheme.TEXT_MUTED));
+        testCasesTable.getColumnModel().getColumn(1).setPreferredWidth(130);
         testCasesTable.getColumnModel().getColumn(2).setPreferredWidth(240);
         testCasesTable.getColumnModel().getColumn(3).setPreferredWidth(240);
-        testCasesTable.getColumnModel().getColumn(1).setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                if (value != null && !isSelected) {
-                    String str = value.toString();
-                    if (str.contains("MẪU")) {
-                        c.setForeground(new Color(3, 105, 161));
-                        c.setBackground(new Color(224, 242, 254));
-                    } else {
-                        c.setForeground(new Color(180, 83, 9));
-                        c.setBackground(new Color(254, 243, 199));
-                    }
-                    c.setFont(c.getFont().deriveFont(Font.BOLD, 11f));
-                }
-                return c;
-            }
-        });
+        testCasesTable.getColumnModel().getColumn(1).setCellRenderer(PulseComponents.createTestTypeBadgeRenderer());
 
         JScrollPane tableScroll = new JScrollPane(testCasesTable);
-        tableScroll.setBorder(BorderFactory.createLineBorder(BORDER_SLATE, 1));
+        PulseTheme.styleBorderlessScrollPane(tableScroll);
+        PulseComponents.RoundedPanel tableCard = new PulseComponents.RoundedPanel(new BorderLayout());
+        tableCard.add(tableScroll, BorderLayout.CENTER);
 
         configureReadOnlyMonoArea(txtFullTestInput);
         configureReadOnlyMonoArea(txtFullTestOutput);
 
         JScrollPane inputDetailScroll = new JScrollPane(txtFullTestInput);
-        inputDetailScroll.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(BORDER_SLATE, 1),
-                "Input Đầy Đủ (Full Input)"
-        ));
+        PulseTheme.styleBorderlessScrollPane(inputDetailScroll);
+        inputDetailScroll.getViewport().setBackground(PulseTheme.BG_SUBTLE);
+        PulseComponents.SectionCard inputCard = new PulseComponents.SectionCard(
+                "Input Đầy Đủ (Full Input)",
+                PulseIcons.terminal(13, PulseTheme.PRIMARY),
+                inputDetailScroll
+        );
 
         JScrollPane outputDetailScroll = new JScrollPane(txtFullTestOutput);
-        outputDetailScroll.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(BORDER_SLATE, 1),
-                "Expected Output Đầy Đủ (Full Expected Output)"
-        ));
+        PulseTheme.styleBorderlessScrollPane(outputDetailScroll);
+        outputDetailScroll.getViewport().setBackground(PulseTheme.BG_SUBTLE);
+        PulseComponents.SectionCard outputCard = new PulseComponents.SectionCard(
+                "Expected Output Đầy Đủ (Full Expected Output)",
+                PulseIcons.check(13, PulseTheme.SUCCESS),
+                outputDetailScroll
+        );
 
-        JSplitPane detailViewerSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, inputDetailScroll, outputDetailScroll);
+        JSplitPane detailViewerSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, inputCard, outputCard);
+        PulseTheme.styleSplitPane(detailViewerSplit);
         detailViewerSplit.setResizeWeight(0.5);
-        detailViewerSplit.setPreferredSize(new Dimension(500, 190));
+        detailViewerSplit.setPreferredSize(new Dimension(500, 195));
 
-        JSplitPane verticalSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, tableScroll, detailViewerSplit);
+        JSplitPane verticalSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, tableCard, detailViewerSplit);
+        PulseTheme.styleSplitPane(verticalSplit);
         verticalSplit.setResizeWeight(0.54);
         panel.add(verticalSplit, BorderLayout.CENTER);
         return panel;
     }
 
     private JPanel buildDryRunVerifyTab() {
-        JPanel panel = new JPanel(new BorderLayout(6, 6));
-        panel.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
+        JPanel panel = new JPanel(new BorderLayout(8, 8));
+        panel.setBackground(PulseTheme.BG_CANVAS);
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JPanel toolbar = new JPanel(new MigLayout("insets 2 2 6 2, gap 8, fillx", "[][][][]push[]", "[]"));
-        cbVerifyLanguage.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        styleActionButton(btnLoadSampleSolution, new Color(224, 242, 254), new Color(3, 105, 161));
-        styleActionButton(btnRunVerify, new Color(5, 150, 105), Color.WHITE);
-        styleActionButton(btnStopVerify, new Color(220, 38, 38), Color.WHITE);
+        JPanel toolbar = new JPanel(new MigLayout("insets 2 0 4 0, gap 8, fillx", "[][][][]push[]", "[]"));
+        toolbar.setOpaque(false);
+        PulseTheme.styleComboBox(cbVerifyLanguage);
+
+        PulseTheme.styleSoftButton(btnLoadSampleSolution, PulseTheme.PRIMARY_SOFT_BG, PulseTheme.PRIMARY_SOFT_FG, PulseTheme.PRIMARY_SOFT_BORDER);
+        PulseTheme.setIcon(btnLoadSampleSolution, PulseIcons.code(13, PulseTheme.PRIMARY_SOFT_FG));
+
+        PulseTheme.styleSuccessButton(btnRunVerify);
+        PulseTheme.setIcon(btnRunVerify, PulseIcons.play(12, Color.WHITE));
+
+        PulseTheme.styleSoftButton(btnStopVerify, PulseTheme.DANGER_SOFT_BG, PulseTheme.DANGER_SOFT_FG, PulseTheme.DANGER_SOFT_BORDER);
+        PulseTheme.setIcon(btnStopVerify, PulseIcons.stop(11, PulseTheme.DANGER_SOFT_FG));
         btnStopVerify.setEnabled(false);
 
-        toolbar.add(new JLabel("Ngôn ngữ:"));
+        JLabel lblLang = new JLabel("Ngôn ngữ:");
+        PulseTheme.styleFieldLabel(lblLang);
+        toolbar.add(lblLang);
         toolbar.add(cbVerifyLanguage);
         toolbar.add(btnLoadSampleSolution);
         toolbar.add(btnRunVerify);
         toolbar.add(btnStopVerify);
         panel.add(toolbar, BorderLayout.NORTH);
 
-        verifyCodeEditor.setCodeFoldingEnabled(true);
-        verifyCodeEditor.setAntiAliasingEnabled(true);
-        verifyCodeEditor.setFont(new Font("Consolas", Font.PLAIN, 13));
         RTextScrollPane editorScroll = new RTextScrollPane(verifyCodeEditor);
-        editorScroll.setBorder(BorderFactory.createLineBorder(BORDER_SLATE, 1));
+        PulseTheme.styleCodeEditor(verifyCodeEditor, editorScroll);
+        PulseComponents.RoundedPanel editorCard = new PulseComponents.RoundedPanel(new BorderLayout());
+        editorCard.add(editorScroll, BorderLayout.CENTER);
 
         // Lower section: progress bar + overall verdict + results table + diff viewer
-        JPanel resultsContainer = new JPanel(new BorderLayout(6, 6));
-        JPanel statusStrip = new JPanel(new MigLayout("insets 4 2 4 2, gap 10, fillx", "[grow,fill][]", "[]"));
+        JPanel resultsContainer = new JPanel(new BorderLayout(8, 8));
+        resultsContainer.setOpaque(false);
+
+        PulseComponents.RoundedPanel statusStrip = new PulseComponents.RoundedPanel(
+                new MigLayout("insets 8 12 8 12, gap 10, fillx", "[grow,fill][]", "[]")
+        );
         pbVerify.setStringPainted(true);
         pbVerify.setString("Sẵn sàng kiểm chứng");
         pbVerify.setPreferredSize(new Dimension(260, 22));
-        stylePill(lblOverallVerdict, new Color(241, 245, 249), new Color(51, 65, 85), new Color(203, 213, 225));
+        PulseTheme.styleProgressBar(pbVerify, PulseTheme.PRIMARY);
+        stylePill(lblOverallVerdict, PulseTheme.NEUTRAL_SOFT_BG, PulseTheme.NEUTRAL_SOFT_FG, PulseTheme.NEUTRAL_SOFT_BORDER);
         statusStrip.add(pbVerify, "growx");
         statusStrip.add(lblOverallVerdict);
         resultsContainer.add(statusStrip, BorderLayout.NORTH);
 
         verifyResultsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        verifyResultsTable.setRowHeight(26);
+        PulseTheme.styleTable(verifyResultsTable, 32);
         verifyResultsTable.getColumnModel().getColumn(0).setPreferredWidth(70);
-        verifyResultsTable.getColumnModel().getColumn(1).setPreferredWidth(85);
+        verifyResultsTable.getColumnModel().getColumn(0).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.CENTER, true, PulseTheme.TEXT_MUTED));
+        verifyResultsTable.getColumnModel().getColumn(1).setPreferredWidth(90);
+        verifyResultsTable.getColumnModel().getColumn(1).setCellRenderer(PulseComponents.createTestTypeBadgeRenderer());
         verifyResultsTable.getColumnModel().getColumn(2).setPreferredWidth(120);
         verifyResultsTable.getColumnModel().getColumn(3).setPreferredWidth(85);
+        verifyResultsTable.getColumnModel().getColumn(3).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.RIGHT, false, PulseTheme.TEXT_SECONDARY));
         verifyResultsTable.getColumnModel().getColumn(4).setPreferredWidth(95);
+        verifyResultsTable.getColumnModel().getColumn(4).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.RIGHT, false, PulseTheme.TEXT_SECONDARY));
         setupPastelVerdictRenderer(verifyResultsTable, 2);
 
         JScrollPane resultsScroll = new JScrollPane(verifyResultsTable);
-        resultsScroll.setBorder(BorderFactory.createLineBorder(BORDER_SLATE, 1));
+        PulseTheme.styleBorderlessScrollPane(resultsScroll);
+        PulseComponents.RoundedPanel resultsTableCard = new PulseComponents.RoundedPanel(new BorderLayout());
+        resultsTableCard.add(resultsScroll, BorderLayout.CENTER);
 
         configureReadOnlyMonoArea(txtVerifyExpected);
         configureReadOnlyMonoArea(txtVerifyActual);
 
         JScrollPane expectedScroll = new JScrollPane(txtVerifyExpected);
-        expectedScroll.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(BORDER_SLATE, 1),
-                "Expected Output"
-        ));
+        PulseTheme.styleBorderlessScrollPane(expectedScroll);
+        expectedScroll.getViewport().setBackground(PulseTheme.BG_SUBTLE);
+        PulseComponents.SectionCard expectedCard = new PulseComponents.SectionCard(
+                "Expected Output",
+                PulseIcons.check(13, PulseTheme.SUCCESS),
+                expectedScroll
+        );
 
         JScrollPane actualScroll = new JScrollPane(txtVerifyActual);
-        actualScroll.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(BORDER_SLATE, 1),
-                "Actual Output / Compiler & Runtime Diagnostic"
-        ));
+        PulseTheme.styleBorderlessScrollPane(actualScroll);
+        actualScroll.getViewport().setBackground(PulseTheme.BG_SUBTLE);
+        PulseComponents.SectionCard actualCard = new PulseComponents.SectionCard(
+                "Actual Output / Compiler & Runtime Diagnostic",
+                PulseIcons.terminal(13, PulseTheme.INDIGO),
+                actualScroll
+        );
 
-        JSplitPane diffSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, expectedScroll, actualScroll);
+        JSplitPane diffSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, expectedCard, actualCard);
+        PulseTheme.styleSplitPane(diffSplit);
         diffSplit.setResizeWeight(0.48);
 
-        JSplitPane resultsSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, resultsScroll, diffSplit);
+        JSplitPane resultsSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, resultsTableCard, diffSplit);
+        PulseTheme.styleSplitPane(resultsSplit);
         resultsSplit.setResizeWeight(0.5);
         resultsContainer.add(resultsSplit, BorderLayout.CENTER);
 
-        JSplitPane mainVerifySplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, editorScroll, resultsContainer);
+        JSplitPane mainVerifySplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, editorCard, resultsContainer);
+        PulseTheme.styleSplitPane(mainVerifySplit);
         mainVerifySplit.setResizeWeight(0.45);
         panel.add(mainVerifySplit, BorderLayout.CENTER);
         return panel;
@@ -707,11 +794,11 @@ public class ProblemManagementPanel extends JPanel {
         currentSelectedProblem = null;
         currentTestCases = new ArrayList<>();
         lblHeaderTitle.setText("Chọn một đề bài từ danh sách bên trái");
-        lblPillTime.setText("⏱ -- ms");
-        lblPillMemory.setText("💾 -- MB");
-        lblPillTests.setText("🧪 0 Tests (0 Mẫu / 0 Ẩn)");
+        lblPillTime.setText("-- ms");
+        lblPillMemory.setText("-- MB");
+        lblPillTests.setText("0 Tests (0 Mẫu / 0 Ẩn)");
         lblPillSchedule.setText("Chưa chọn");
-        stylePill(lblPillSchedule, new Color(241, 245, 249), new Color(51, 65, 85), new Color(203, 213, 225));
+        stylePill(lblPillSchedule, PulseTheme.NEUTRAL_SOFT_BG, PulseTheme.NEUTRAL_SOFT_FG, PulseTheme.NEUTRAL_SOFT_BORDER);
 
         txtPreviewDescription.setText("");
         samplePreviewModel.setRowCount(0);
@@ -764,8 +851,8 @@ public class ProblemManagementPanel extends JPanel {
         String titleText = "[" + safeString(selected.getCode()) + "] " + safeString(selected.getTitle());
         lblHeaderTitle.setText(titleText);
         lblHeaderTitle.setToolTipText(titleText);
-        lblPillTime.setText("⏱ " + selected.getTimeLimitMs() + " ms");
-        lblPillMemory.setText("💾 " + selected.getMemoryLimitMb() + " MB");
+        lblPillTime.setText(selected.getTimeLimitMs() + " ms");
+        lblPillMemory.setText(selected.getMemoryLimitMb() + " MB");
 
         int totalTests = currentTestCases.size();
         int sampleCount = 0;
@@ -775,7 +862,7 @@ public class ProblemManagementPanel extends JPanel {
             }
         }
         int hiddenCount = totalTests - sampleCount;
-        lblPillTests.setText(String.format("🧪 %d Tests (%d Mẫu / %d Ẩn)", totalTests, sampleCount, hiddenCount));
+        lblPillTests.setText(String.format("%d Tests (%d Mẫu / %d Ẩn)", totalTests, sampleCount, hiddenCount));
         updateHeaderSchedulePill(selected, nowMs);
 
         // Tab 1: Client Preview
@@ -1090,33 +1177,60 @@ public class ProblemManagementPanel extends JPanel {
                 (isEdit ? "Sửa Test Case" : "Thêm Test Case") + " cho [" + currentSelectedProblem.getCode() + "]",
                 JDialog.ModalityType.APPLICATION_MODAL
         );
-        dialog.setLayout(new MigLayout("insets 15, gap 10", "[right][grow,fill]", "[]"));
+        dialog.setLayout(new BorderLayout(0, 0));
+
+        JPanel form = new JPanel(new MigLayout("insets 16 18 14 18, gap 10", "[right][grow,fill]", "[]"));
+        form.setBackground(PulseTheme.BG_SURFACE);
 
         JTextField txtOrder = new JTextField(
                 isEdit ? String.valueOf(existingTestCase.getTestOrder()) : String.valueOf(computeNextTestOrder()),
                 6
         );
+        PulseTheme.styleTextField(txtOrder, null);
         JCheckBox chkSample = new JCheckBox("Là Test Mẫu Công Khai (Thí sinh nhìn thấy khi đọc đề)",
                 isEdit && existingTestCase.isSample());
+        chkSample.setOpaque(false);
         JTextArea txtInput = new JTextArea(
                 isEdit && existingTestCase.getInputData() != null ? existingTestCase.getInputData() : "",
                 6, 36
         );
-        txtInput.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+        txtInput.setFont(PulseTheme.FONT_MONO);
+        txtInput.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
         JTextArea txtOutput = new JTextArea(
                 isEdit && existingTestCase.getExpectedOutput() != null ? existingTestCase.getExpectedOutput() : "",
                 6, 36
         );
-        txtOutput.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+        txtOutput.setFont(PulseTheme.FONT_MONO);
+        txtOutput.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
 
-        dialog.add(new JLabel("Thứ Tự Test:")); dialog.add(txtOrder, "wrap");
-        dialog.add(chkSample, "span 2, wrap");
-        dialog.add(new JLabel("Đầu Vào (Input):"), "top"); dialog.add(new JScrollPane(txtInput), "wrap");
-        dialog.add(new JLabel("Đầu Ra Mong Muốn:"), "top"); dialog.add(new JScrollPane(txtOutput), "wrap");
+        JScrollPane inScroll = new JScrollPane(txtInput);
+        PulseTheme.styleScrollPane(inScroll);
+        JScrollPane outScroll = new JScrollPane(txtOutput);
+        PulseTheme.styleScrollPane(outScroll);
 
-        JButton btnSave = new JButton(isEdit ? "Lưu Test Case" : "+ Thêm Test Case");
-        btnSave.setBackground(isEdit ? new Color(14, 116, 144) : new Color(5, 150, 105));
-        btnSave.setForeground(Color.WHITE);
+        JLabel lblOrd = new JLabel("Thứ Tự Test:");
+        PulseTheme.styleFieldLabel(lblOrd);
+        JLabel lblIn = new JLabel("Đầu Vào (Input):");
+        PulseTheme.styleFieldLabel(lblIn);
+        JLabel lblOut = new JLabel("Đầu Ra Mong Muốn:");
+        PulseTheme.styleFieldLabel(lblOut);
+
+        form.add(lblOrd); form.add(txtOrder, "wrap");
+        form.add(chkSample, "span 2, wrap");
+        form.add(lblIn, "top"); form.add(inScroll, "wrap");
+        form.add(lblOut, "top"); form.add(outScroll, "wrap");
+
+        JButton btnCancel = new JButton("Hủy");
+        PulseTheme.styleSecondaryButton(btnCancel);
+        btnCancel.addActionListener(e -> dialog.dispose());
+
+        JButton btnSave = new JButton(isEdit ? "Lưu Test Case" : "Thêm Test Case");
+        if (isEdit) {
+            PulseTheme.stylePrimaryButton(btnSave);
+        } else {
+            PulseTheme.styleSuccessButton(btnSave);
+            PulseTheme.setIcon(btnSave, PulseIcons.plus(13, Color.WHITE));
+        }
         btnSave.addActionListener(e -> {
             int order;
             try {
@@ -1160,7 +1274,14 @@ public class ProblemManagementPanel extends JPanel {
             });
         });
 
-        dialog.add(btnSave, "span 2, align right");
+        JPanel footer = new JPanel(new MigLayout("insets 10 18 12 18, gap 8, fillx", "push[][]", "[]"));
+        footer.setBackground(PulseTheme.BG_SUBTLE);
+        footer.setBorder(PulseTheme.subtleMatteTop());
+        footer.add(btnCancel);
+        footer.add(btnSave);
+
+        dialog.add(form, BorderLayout.CENTER);
+        dialog.add(footer, BorderLayout.SOUTH);
         dialog.pack();
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
@@ -1706,23 +1827,22 @@ public class ProblemManagementPanel extends JPanel {
     private static void configureReadOnlyMonoArea(JTextArea area) {
         area.setEditable(false);
         area.setLineWrap(false);
-        area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
-        area.setBackground(SURFACE_MUTED);
-        area.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
-    }
-
-    private static void styleActionButton(JButton button, Color bg, Color fg) {
-        button.setBackground(bg);
-        button.setForeground(fg);
-        button.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        button.setMargin(new Insets(5, 10, 5, 10));
+        area.setFont(PulseTheme.FONT_MONO);
+        area.setForeground(PulseTheme.TEXT_PRIMARY);
+        area.setBackground(PulseTheme.BG_SUBTLE);
+        area.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
     }
 
     private static void stylePill(JLabel label, Color bg, Color fg, Color borderColor) {
+        if (label instanceof PulseComponents.PillLabel pill) {
+            pill.setPillStyle(bg, fg, borderColor);
+            pill.setFont(PulseTheme.FONT_BADGE);
+            return;
+        }
         label.setOpaque(true);
         label.setBackground(bg);
         label.setForeground(fg);
-        label.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        label.setFont(PulseTheme.FONT_BADGE);
         label.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(borderColor, 1),
                 BorderFactory.createEmptyBorder(4, 9, 4, 9)
@@ -1737,65 +1857,26 @@ public class ProblemManagementPanel extends JPanel {
 
     private static Color[] verdictColors(Verdict verdict) {
         if (verdict == null) {
-            return new Color[]{new Color(241, 245, 249), new Color(51, 65, 85), new Color(203, 213, 225)};
+            return new Color[]{PulseTheme.NEUTRAL_SOFT_BG, PulseTheme.NEUTRAL_SOFT_FG, PulseTheme.NEUTRAL_SOFT_BORDER};
         }
-        return switch (verdict) {
-            case AC -> new Color[]{new Color(222, 247, 236), new Color(3, 84, 63), new Color(167, 243, 208)};
-            case WA -> new Color[]{new Color(253, 232, 232), new Color(155, 28, 28), new Color(254, 202, 202)};
-            case TLE -> new Color[]{new Color(254, 240, 138), new Color(113, 63, 18), new Color(253, 224, 71)};
-            case RE -> new Color[]{new Color(237, 235, 254), new Color(85, 33, 181), new Color(221, 214, 254)};
-            case CE -> new Color[]{new Color(243, 244, 246), new Color(31, 41, 55), new Color(209, 213, 219)};
-            case PENDING, RUNNING -> new Color[]{new Color(254, 249, 195), new Color(133, 77, 14), new Color(253, 224, 71)};
-        };
+        return PulseTheme.resolveVerdictColors(verdict.name());
     }
 
     private static void setupPastelVerdictRenderer(JTable table, int colIndex) {
-        table.getColumnModel().getColumn(colIndex).setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable tbl, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-                Component c = super.getTableCellRendererComponent(tbl, value, isSelected, hasFocus, row, column);
-                if (value != null && !isSelected) {
-                    Verdict v = null;
-                    try {
-                        v = Verdict.valueOf(value.toString().trim());
-                    } catch (IllegalArgumentException ignored) {
-                        // Fall back to default neutral palette
-                    }
-                    Color[] colors = verdictColors(v);
-                    c.setBackground(colors[0]);
-                    c.setForeground(colors[1]);
-                    c.setFont(c.getFont().deriveFont(Font.BOLD, 12f));
-                } else if (!isSelected) {
-                    c.setBackground(tbl.getBackground());
-                    c.setForeground(tbl.getForeground());
-                }
-                return c;
-            }
-        });
+        table.getColumnModel().getColumn(colIndex).setCellRenderer(PulseComponents.createVerdictBadgeRenderer());
     }
 
-    private static class ScheduleBadgeCellRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-            Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-            if (!isSelected) {
+    private static class ScheduleBadgeCellRenderer extends PulseComponents.BadgeCellRenderer {
+        ScheduleBadgeCellRenderer() {
+            super(value -> {
                 String text = (value != null) ? value.toString() : "";
-                if (text.startsWith("Đang mở")) {
-                    c.setForeground(new Color(5, 150, 105));
-                    c.setBackground(new Color(236, 253, 245));
-                } else if (text.startsWith("Sắp mở")) {
-                    c.setForeground(new Color(180, 83, 9));
-                    c.setBackground(new Color(254, 243, 199));
-                } else if (text.startsWith("Đã đóng")) {
-                    c.setForeground(new Color(220, 38, 38));
-                    c.setBackground(new Color(254, 242, 242));
-                } else {
-                    c.setForeground(new Color(51, 65, 85));
-                    c.setBackground(new Color(241, 245, 249));
+                if (text.isEmpty()) {
+                    return null;
                 }
-                c.setFont(c.getFont().deriveFont(Font.BOLD, 11f));
-            }
-            return c;
+                Color[] c = PulseTheme.resolveScheduleColors(text);
+                Color dot = text.startsWith("Luôn mở") ? PulseTheme.TEXT_MUTED : c[1];
+                return new BadgeSpec(text, c[0], c[1], c[2], dot);
+            }, SwingConstants.CENTER);
         }
     }
 
@@ -1804,8 +1885,8 @@ public class ProblemManagementPanel extends JPanel {
             setLineWrap(true);
             setWrapStyleWord(true);
             setOpaque(true);
-            setFont(new Font("Consolas", Font.PLAIN, 12));
-            setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
+            setFont(PulseTheme.FONT_MONO);
+            setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
         }
 
         @Override

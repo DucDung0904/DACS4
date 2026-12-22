@@ -5,6 +5,9 @@ import com.vku.pulseoj.common.dto.ContestantDTO;
 import com.vku.pulseoj.common.dto.ProblemDTO;
 import com.vku.pulseoj.common.dto.ScoreboardRowDTO;
 import com.vku.pulseoj.common.dto.ScoreboardRowDTO.ProblemScoreDetail;
+import com.vku.pulseoj.frontend.ui.theme.PulseComponents;
+import com.vku.pulseoj.frontend.ui.theme.PulseIcons;
+import com.vku.pulseoj.frontend.ui.theme.PulseTheme;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.BorderFactory;
@@ -13,15 +16,22 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableColumnModel;
+import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.geom.RoundRectangle2D;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -47,26 +57,29 @@ public class ScoreboardPanel extends JPanel {
     private final ClientBackendController controller;
     private final DefaultTableModel tableModel;
     private final JTable table;
-    private final JLabel lblLastUpdated = new JLabel("♦ Bảng Xếp Hạng Trực Tiếp Chuẩn ACM-ICPC (Penalty: +20 phút / lần nộp sai trước khi AC)");
+    private final PulseComponents.PillLabel lblLastUpdated = new PulseComponents.PillLabel("Bảng Xếp Hạng Trực Tiếp Chuẩn ACM-ICPC (Penalty: +20 phút / lần nộp sai trước khi AC)");
     private final List<String> knownProblemCodes = new ArrayList<>();
     private final List<String> currentHeaders = new ArrayList<>();
     private List<ScoreboardRowDTO> lastScoreboard = Collections.emptyList();
 
     public ScoreboardPanel(ClientBackendController controller) {
         this.controller = controller;
-        setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        setLayout(new BorderLayout(12, 12));
+        setBackground(PulseTheme.BG_CANVAS);
+        setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
         // Top Toolbar
-        JPanel topBar = new JPanel(new MigLayout("insets 4 8 8 8, fillx", "[grow][]", "[]"));
-        lblLastUpdated.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblLastUpdated.setForeground(new Color(30, 41, 59));
+        JPanel topBar = new JPanel(new MigLayout("insets 0, fillx", "[grow][]", "[]"));
+        topBar.setOpaque(false);
+        lblLastUpdated.setIcon(PulseIcons.trophy(14, PulseTheme.WARNING));
+        lblLastUpdated.setIconTextGap(7);
+        lblLastUpdated.setPillStyle(PulseTheme.BG_SURFACE, PulseTheme.TEXT_SECONDARY, PulseTheme.BORDER_LIGHT);
+        lblLastUpdated.setFont(PulseTheme.FONT_LABEL);
         topBar.add(lblLastUpdated, "align left");
 
-        JButton btnRefresh = new JButton("► Làm Mới Bảng Xếp Hạng");
-        btnRefresh.setBackground(new Color(37, 99, 235));
-        btnRefresh.setForeground(Color.WHITE);
-        btnRefresh.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        JButton btnRefresh = new JButton("Làm Mới Bảng Xếp Hạng");
+        PulseTheme.stylePrimaryButton(btnRefresh);
+        PulseTheme.setIcon(btnRefresh, PulseIcons.refresh(13, Color.WHITE));
         btnRefresh.addActionListener(e -> refreshScoreboardAsync());
         topBar.add(btnRefresh, "align right");
         add(topBar, BorderLayout.NORTH);
@@ -77,60 +90,151 @@ public class ScoreboardPanel extends JPanel {
             public boolean isCellEditable(int r, int c) { return false; }
         };
         table = new JTable(tableModel);
-        table.setRowHeight(32);
+        PulseTheme.styleTable(table, 38);
         table.setAutoResizeMode(JTable.AUTO_RESIZE_SUBSEQUENT_COLUMNS);
 
-        // Custom Pastel Cell Renderer for FlatLightLaf bright theme
-        table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                if (isSelected) {
-                    return c;
-                }
-
-                ContestantDTO current = controller.getCurrentContestant();
-                int modelRow = table.convertRowIndexToModel(row);
-                int modelCol = table.convertColumnIndexToModel(column);
-                String rowUsername = tableModel.getColumnCount() > 1 && tableModel.getValueAt(modelRow, 1) != null
-                        ? tableModel.getValueAt(modelRow, 1).toString()
-                        : "";
-                boolean isCurrentUserRow = current != null && rowUsername.equalsIgnoreCase(current.getUsername());
-
-                if (value != null && modelCol >= FIXED_COLUMN_COUNT) {
-                    String str = value.toString();
-                    if (str.startsWith("+")) {
-                        c.setBackground(new Color(220, 252, 231)); // Soft emerald
-                        c.setForeground(new Color(22, 101, 52));
-                        c.setFont(c.getFont().deriveFont(Font.BOLD, 12f));
-                    } else if (str.startsWith("-")) {
-                        c.setBackground(new Color(254, 226, 226)); // Soft red
-                        c.setForeground(new Color(153, 27, 27));
-                        c.setFont(c.getFont().deriveFont(Font.BOLD, 12f));
-                    } else if (str.startsWith("?")) {
-                        c.setBackground(new Color(254, 243, 199)); // Soft amber
-                        c.setForeground(new Color(146, 64, 14));
-                        c.setFont(c.getFont().deriveFont(Font.BOLD, 12f));
-                    } else {
-                        c.setBackground(isCurrentUserRow ? new Color(239, 246, 255) : table.getBackground());
-                        c.setForeground(new Color(148, 163, 184));
-                    }
-                } else {
-                    c.setBackground(isCurrentUserRow ? new Color(239, 246, 255) : table.getBackground());
-                    c.setForeground(table.getForeground());
-                    if (modelCol == 0 || modelCol == 3 || isCurrentUserRow) {
-                        c.setFont(c.getFont().deriveFont(Font.BOLD));
-                    }
-                }
-                return c;
-            }
-        });
+        // Custom Modern Rounded Chip Cell Renderer for ACM-ICPC Scoreboard
+        table.setDefaultRenderer(Object.class, new ScoreboardCellRenderer());
 
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setBorder(BorderFactory.createLineBorder(new Color(226, 232, 240), 1));
-        add(scrollPane, BorderLayout.CENTER);
+        PulseTheme.styleBorderlessScrollPane(scrollPane);
+        PulseComponents.SectionCard boardCard = new PulseComponents.SectionCard(
+                "Chi Tiết Thứ Hạng & Kết Quả Từng Bài",
+                PulseIcons.trophy(15, PulseTheme.WARNING),
+                scrollPane
+        );
+        add(boardCard, BorderLayout.CENTER);
 
         refreshScoreboardAsync();
+    }
+
+    private class ScoreboardCellRenderer extends DefaultTableCellRenderer {
+        private Color chipBg;
+        private Color chipFg;
+        private Color chipBorder;
+        private String chipText;
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+            super.getTableCellRendererComponent(table, value, isSelected, false, row, column);
+            chipBg = null;
+            chipFg = null;
+            chipBorder = null;
+            chipText = null;
+
+            ContestantDTO current = controller.getCurrentContestant();
+            int modelRow = table.convertRowIndexToModel(row);
+            int modelCol = table.convertColumnIndexToModel(column);
+            String rowUsername = tableModel.getColumnCount() > 1 && tableModel.getValueAt(modelRow, 1) != null
+                    ? tableModel.getValueAt(modelRow, 1).toString()
+                    : "";
+            boolean isCurrentUserRow = current != null && rowUsername.equalsIgnoreCase(current.getUsername());
+
+            Color rowBg = isSelected
+                    ? table.getSelectionBackground()
+                    : (isCurrentUserRow ? PulseTheme.PRIMARY_SOFT_BG : table.getBackground());
+            setBackground(rowBg);
+            setForeground(isSelected ? table.getSelectionForeground() : PulseTheme.TEXT_PRIMARY);
+            setBorder(BorderFactory.createEmptyBorder(2, 10, 2, 10));
+
+            if (modelCol >= FIXED_COLUMN_COUNT) {
+                setHorizontalAlignment(SwingConstants.CENTER);
+                String str = value != null ? value.toString() : ".";
+                if (str.startsWith("+")) {
+                    chipText = str;
+                    chipBg = PulseTheme.SUCCESS_SOFT_BG;
+                    chipFg = PulseTheme.SUCCESS_SOFT_FG;
+                    chipBorder = PulseTheme.SUCCESS_SOFT_BORDER;
+                } else if (str.startsWith("-")) {
+                    chipText = str;
+                    chipBg = PulseTheme.DANGER_SOFT_BG;
+                    chipFg = PulseTheme.DANGER_SOFT_FG;
+                    chipBorder = PulseTheme.DANGER_SOFT_BORDER;
+                } else if (str.startsWith("?")) {
+                    chipText = str;
+                    chipBg = PulseTheme.WARNING_SOFT_BG;
+                    chipFg = PulseTheme.WARNING_SOFT_FG;
+                    chipBorder = PulseTheme.WARNING_SOFT_BORDER;
+                } else {
+                    setText("·");
+                    setForeground(PulseTheme.TEXT_FAINT);
+                    setFont(PulseTheme.FONT_BODY_BOLD);
+                }
+            } else if (modelCol == 0) {
+                setHorizontalAlignment(SwingConstants.CENTER);
+                String rankStr = value != null ? value.toString() : "";
+                if ("#1".equals(rankStr)) {
+                    chipText = rankStr;
+                    chipBg = new Color(254, 243, 199);
+                    chipFg = new Color(146, 64, 14);
+                    chipBorder = new Color(252, 211, 77);
+                } else if ("#2".equals(rankStr)) {
+                    chipText = rankStr;
+                    chipBg = PulseTheme.NEUTRAL_SOFT_BG;
+                    chipFg = PulseTheme.TEXT_SECONDARY;
+                    chipBorder = PulseTheme.BORDER_STRONG;
+                } else if ("#3".equals(rankStr)) {
+                    chipText = rankStr;
+                    chipBg = new Color(255, 237, 213);
+                    chipFg = new Color(154, 52, 18);
+                    chipBorder = new Color(253, 186, 116);
+                } else {
+                    setFont(PulseTheme.FONT_LABEL);
+                    setForeground(PulseTheme.TEXT_MUTED);
+                }
+            } else if (modelCol == 3) {
+                setHorizontalAlignment(SwingConstants.CENTER);
+                setFont(PulseTheme.FONT_BODY_BOLD);
+                setForeground(PulseTheme.SUCCESS_SOFT_FG);
+            } else if (modelCol == 4) {
+                setHorizontalAlignment(SwingConstants.CENTER);
+                setFont(PulseTheme.FONT_BODY);
+                setForeground(PulseTheme.TEXT_SECONDARY);
+            } else {
+                setHorizontalAlignment(SwingConstants.LEFT);
+                setFont(isCurrentUserRow || modelCol == 1 ? PulseTheme.FONT_BODY_BOLD : PulseTheme.FONT_BODY);
+            }
+            return this;
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            if (chipText == null) {
+                super.paintComponent(g);
+                return;
+            }
+            Graphics2D g2 = (Graphics2D) g.create();
+            try {
+                int w = getWidth();
+                int h = getHeight();
+                g2.setColor(getBackground());
+                g2.fillRect(0, 0, w, h);
+
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                g2.setFont(PulseTheme.FONT_BADGE);
+
+                FontMetrics fm = g2.getFontMetrics();
+                int badgeW = Math.min(w - 10, Math.max(42, fm.stringWidth(chipText) + 18));
+                int badgeH = Math.min(h - 8, 24);
+                int bx = (w - badgeW) / 2;
+                int by = (h - badgeH) / 2;
+
+                RoundRectangle2D.Float rect = new RoundRectangle2D.Float(bx, by, badgeW, badgeH, 8, 8);
+                g2.setColor(chipBg);
+                g2.fill(rect);
+                g2.setColor(chipBorder);
+                g2.setStroke(new BasicStroke(1f));
+                g2.draw(rect);
+
+                g2.setColor(chipFg);
+                int tx = bx + (badgeW - fm.stringWidth(chipText)) / 2;
+                int ty = by + ((badgeH - fm.getHeight()) / 2) + fm.getAscent();
+                g2.drawString(chipText, tx, ty);
+            } finally {
+                g2.dispose();
+            }
+        }
     }
 
     /**
@@ -266,7 +370,7 @@ public class ScoreboardPanel extends JPanel {
 
         if (updateTimestamp) {
             lblLastUpdated.setText(String.format(
-                    "♦ Bảng Xếp Hạng Trực Tiếp Chuẩn ACM-ICPC — Cập nhật lúc %s (%d thí sinh)",
+                    "Bảng Xếp Hạng Trực Tiếp Chuẩn ACM-ICPC — Cập nhật lúc %s (%d thí sinh)",
                     LocalTime.now().format(TIME_FMT), this.lastScoreboard.size()
             ));
         }

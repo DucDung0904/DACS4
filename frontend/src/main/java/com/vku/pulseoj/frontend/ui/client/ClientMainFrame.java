@@ -11,6 +11,9 @@ import com.vku.pulseoj.common.dto.SubmissionDTO;
 import com.vku.pulseoj.common.dto.TestCaseDTO;
 import com.vku.pulseoj.common.enums.Language;
 import com.vku.pulseoj.common.enums.Verdict;
+import com.vku.pulseoj.frontend.ui.theme.PulseComponents;
+import com.vku.pulseoj.frontend.ui.theme.PulseIcons;
+import com.vku.pulseoj.frontend.ui.theme.PulseTheme;
 import net.miginfocom.swing.MigLayout;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
@@ -31,6 +34,7 @@ import javax.swing.JSplitPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -96,15 +100,15 @@ public class ClientMainFrame extends JFrame implements ClientUiListener {
     private final Timer contestTimer;
 
     // Header Chips & Reconnect
-    private final JLabel lblContestTimerChip = new JLabel();
-    private final JLabel lblContestantChip = new JLabel();
-    private final JLabel lblConnectionChip = new JLabel();
+    private final PulseComponents.PillLabel lblContestTimerChip = new PulseComponents.PillLabel();
+    private final PulseComponents.PillLabel lblContestantChip = new PulseComponents.PillLabel();
+    private final PulseComponents.PillLabel lblConnectionChip = new PulseComponents.PillLabel();
     private final JButton btnReconnect = new JButton("Kết nối lại");
 
     // Non-blocking Teacher Announcement Banner
-    private final JPanel announcementBanner = new JPanel(new MigLayout("insets 8 18 8 18, fillx", "[][grow][]", "[]"));
+    private final JPanel announcementBanner = new JPanel(new MigLayout("insets 8 20 8 20, fillx, gap 10", "[][grow][]", "[]"));
     private final JLabel lblAnnouncementText = new JLabel();
-    private final JButton btnDismissAnnouncement = new JButton("× Đóng");
+    private final JButton btnDismissAnnouncement = new JButton("Đóng");
 
     // Column 1: Problem Browser
     private final JComboBox<String> cbProblems = new JComboBox<>();
@@ -117,8 +121,8 @@ public class ClientMainFrame extends JFrame implements ClientUiListener {
     // Column 2: Code Editor
     private final JComboBox<Language> cbLanguage = new JComboBox<>(Language.values());
     private final RSyntaxTextArea codeEditor = new RSyntaxTextArea();
-    private final JButton btnSubmit = new JButton("► Nộp Bài Chấm (Submit Solution)");
-    private final JButton btnResetCode = new JButton("► Khôi Phục Code Mẫu");
+    private final JButton btnSubmit = new JButton("Nộp Bài Chấm (Submit Solution)");
+    private final JButton btnResetCode = new JButton("Khôi Phục Code Mẫu");
 
     // Column 3: Live Verdicts & Submission History
     private final JLabel lblLiveVerdict = new JLabel("Sẵn sàng nộp bài.");
@@ -155,44 +159,19 @@ public class ClientMainFrame extends JFrame implements ClientUiListener {
         // 0. Top Header Banner + Non-blocking Announcement Banner
         JPanel northContainer = new JPanel(new BorderLayout());
 
-        JPanel headerBanner = new JPanel(new MigLayout("insets 12 18 12 18, fillx", "[grow][]", "[]"));
-        headerBanner.setBackground(Color.WHITE);
-        headerBanner.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(226, 232, 240)));
-
-        JPanel titleBlock = new JPanel(new MigLayout("insets 0, gap 2", "[grow]", "[][]"));
-        titleBlock.setBackground(Color.WHITE);
-        JLabel lblAppTitle = new JLabel("♦ PULSE OJ — CONTESTANT WORKSPACE");
-        lblAppTitle.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        lblAppTitle.setForeground(new Color(15, 23, 42));
-        lblAppTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 14));
-
-        JLabel lblAppSubtitle = new JLabel("Không Gian Thi Lập Trình Thời Gian Thực • Phản Hồi RMI Callback Từng Test Case • Bảng Xếp Hạng ACM-ICPC");
-        lblAppSubtitle.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblAppSubtitle.setForeground(new Color(100, 116, 139));
-        lblAppSubtitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 14));
-
-        titleBlock.add(lblAppTitle, "wrap");
-        titleBlock.add(lblAppSubtitle);
-        headerBanner.add(titleBlock, "align left");
-
         JPanel chipsPanel = new JPanel(new MigLayout("insets 0, gap 8", "[][][][]", "[]"));
-        chipsPanel.setBackground(Color.WHITE);
+        chipsPanel.setOpaque(false);
 
         ContestantDTO c = controller.getCurrentContestant();
-        String userDisplay = (c != null) ? ("■ " + c.getFullName() + " (@" + c.getUsername() + ")") : "■ Thí sinh";
+        String userDisplay = (c != null) ? (c.getFullName() + " (@" + c.getUsername() + ")") : "Thí sinh";
         lblContestantChip.setText(userDisplay);
-        lblContestantChip.setOpaque(true);
-        lblContestantChip.setBackground(new Color(239, 246, 255));
-        lblContestantChip.setForeground(new Color(29, 78, 216));
-        lblContestantChip.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(191, 219, 254), 1),
-                BorderFactory.createEmptyBorder(6, 12, 6, 12)
-        ));
-        lblContestantChip.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblContestantChip.setIcon(PulseIcons.users(13, PulseTheme.PRIMARY_SOFT_FG));
+        lblContestantChip.setIconTextGap(6);
+        lblContestantChip.setPillStyle(PulseTheme.PRIMARY_SOFT_BG, PulseTheme.PRIMARY_SOFT_FG, PulseTheme.PRIMARY_SOFT_BORDER);
+        lblContestantChip.setFont(PulseTheme.FONT_BADGE);
 
-        btnReconnect.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnReconnect.setBackground(new Color(37, 99, 235));
-        btnReconnect.setForeground(Color.WHITE);
+        PulseTheme.stylePrimaryButton(btnReconnect);
+        PulseTheme.setIcon(btnReconnect, PulseIcons.refresh(13, Color.WHITE));
         btnReconnect.setFocusable(false);
         btnReconnect.addActionListener(e -> reconnectToMasterAsync());
 
@@ -203,19 +182,33 @@ public class ClientMainFrame extends JFrame implements ClientUiListener {
         chipsPanel.add(lblContestantChip);
         chipsPanel.add(lblConnectionChip);
         chipsPanel.add(btnReconnect, "hidemode 3");
-        headerBanner.add(chipsPanel, "align right");
+
+        JPanel headerBanner = PulseComponents.createHeaderBanner(
+                "PulseOJ",
+                "CONTESTANT",
+                PulseTheme.PRIMARY_SOFT_BG,
+                PulseTheme.PRIMARY_SOFT_FG,
+                PulseTheme.PRIMARY_SOFT_BORDER,
+                "Không Gian Thi Lập Trình Thời Gian Thực • Phản Hồi RMI Callback Từng Test Case • Bảng Xếp Hạng ACM-ICPC",
+                PulseTheme.PRIMARY,
+                PulseTheme.INDIGO,
+                chipsPanel
+        );
 
         // Announcement banner (hidden until teacher broadcasts)
-        announcementBanner.setBackground(new Color(254, 243, 199));
-        announcementBanner.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(245, 158, 11)));
-        JLabel lblAnnouncementBadge = new JLabel("[THÔNG BÁO PHÒNG THI]");
-        lblAnnouncementBadge.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        lblAnnouncementBadge.setForeground(new Color(146, 64, 14));
-        lblAnnouncementText.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        announcementBanner.setBackground(PulseTheme.WARNING_SOFT_BG);
+        announcementBanner.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, PulseTheme.WARNING_SOFT_BORDER));
+        PulseComponents.PillLabel lblAnnouncementBadge = new PulseComponents.PillLabel("THÔNG BÁO PHÒNG THI");
+        lblAnnouncementBadge.setIcon(PulseIcons.broadcast(13, PulseTheme.WARNING_SOFT_FG));
+        lblAnnouncementBadge.setIconTextGap(5);
+        lblAnnouncementBadge.setPillStyle(new Color(254, 243, 199), PulseTheme.WARNING_SOFT_FG, new Color(252, 211, 77));
+        lblAnnouncementBadge.setCompactPadding();
+
+        lblAnnouncementText.setFont(PulseTheme.FONT_BODY_BOLD);
         lblAnnouncementText.setForeground(new Color(120, 53, 15));
-        btnDismissAnnouncement.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        btnDismissAnnouncement.setBackground(new Color(253, 230, 138));
-        btnDismissAnnouncement.setForeground(new Color(120, 53, 15));
+
+        PulseTheme.styleCompactSoftButton(btnDismissAnnouncement, new Color(254, 243, 199), new Color(120, 53, 15), new Color(252, 211, 77));
+        PulseTheme.setIcon(btnDismissAnnouncement, PulseIcons.close(11, new Color(120, 53, 15)));
         btnDismissAnnouncement.setFocusable(false);
         btnDismissAnnouncement.addActionListener(e -> announcementBanner.setVisible(false));
         announcementBanner.add(lblAnnouncementBadge);
@@ -227,110 +220,190 @@ public class ClientMainFrame extends JFrame implements ClientUiListener {
         northContainer.add(announcementBanner, BorderLayout.SOUTH);
 
         // 1. Column 1: Problem Panel
-        JPanel col1 = new JPanel(new BorderLayout(6, 6));
-        col1.setBorder(BorderFactory.createTitledBorder("1. Đề Bài & Test Mẫu (Problem Statement)"));
-        col1.setPreferredSize(new Dimension(370, 700));
+        JPanel col1Body = new JPanel(new BorderLayout(0, 0));
+        col1Body.setOpaque(false);
 
-        JPanel col1Header = new JPanel(new MigLayout("insets 6, gap 5, fillx", "[grow][]", "[]"));
+        JPanel col1Header = new JPanel(new MigLayout("insets 10 12 10 12, gap 8 6, fillx", "[grow][]", "[]"));
+        col1Header.setBackground(PulseTheme.BG_SUBTLE);
+        col1Header.setBorder(PulseTheme.subtleMatteBottom());
+        PulseTheme.styleComboBox(cbProblems);
         col1Header.add(cbProblems, "growx");
         JButton btnReloadProblems = new JButton("Tải lại");
+        PulseTheme.styleCompactSecondaryButton(btnReloadProblems);
+        PulseTheme.setIcon(btnReloadProblems, PulseIcons.refresh(12, PulseTheme.TEXT_SECONDARY));
         btnReloadProblems.setToolTipText("Tải lại danh sách đề bài từ Master");
         btnReloadProblems.addActionListener(e -> loadProblemsAsync());
         col1Header.add(btnReloadProblems, "wrap");
 
-        lblProblemTitle.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        lblProblemTitle.setForeground(new Color(15, 23, 42));
+        lblProblemTitle.setFont(new Font(PulseTheme.UI_FONT_FAMILY, Font.BOLD, 14));
+        lblProblemTitle.setForeground(PulseTheme.TEXT_PRIMARY);
         col1Header.add(lblProblemTitle, "span 2, growx, wmin 0, wrap");
 
-        lblProblemLimits.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblProblemLimits.setForeground(new Color(100, 116, 139));
+        lblProblemLimits.setFont(PulseTheme.FONT_SUBTITLE);
+        lblProblemLimits.setForeground(PulseTheme.TEXT_MUTED);
         col1Header.add(lblProblemLimits, "span 2, growx, wmin 0, wrap");
-        col1.add(col1Header, BorderLayout.NORTH);
+        col1Body.add(col1Header, BorderLayout.NORTH);
 
         txtDescription.setEditable(false);
         txtDescription.setLineWrap(true);
         txtDescription.setWrapStyleWord(true);
-        txtDescription.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        txtDescription.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        txtDescription.setFont(PulseTheme.FONT_BODY);
+        txtDescription.setForeground(PulseTheme.TEXT_PRIMARY);
+        txtDescription.setBackground(PulseTheme.BG_SURFACE);
+        txtDescription.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
         JScrollPane descScroll = new JScrollPane(txtDescription);
+        PulseTheme.styleBorderlessScrollPane(descScroll);
 
         String[] sampleCols = {"#", "Đầu Vào (Input)", "Đầu Ra Mẫu (Expected)"};
         sampleTestsModel = new DefaultTableModel(sampleCols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
         sampleTestsTable = new JTable(sampleTestsModel);
-        sampleTestsTable.setRowHeight(32);
+        PulseTheme.styleTable(sampleTestsTable, 34);
         sampleTestsTable.getColumnModel().getColumn(0).setMaxWidth(45);
+        sampleTestsTable.getColumnModel().getColumn(0).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.CENTER, true, PulseTheme.TEXT_MUTED));
         MultiLineCellRenderer sampleRenderer = new MultiLineCellRenderer();
         sampleTestsTable.getColumnModel().getColumn(1).setCellRenderer(sampleRenderer);
         sampleTestsTable.getColumnModel().getColumn(2).setCellRenderer(sampleRenderer);
         JScrollPane sampleScroll = new JScrollPane(sampleTestsTable);
-        sampleScroll.setBorder(BorderFactory.createTitledBorder("Bộ Test Mẫu (Sample Test Cases)"));
-        sampleScroll.setPreferredSize(new Dimension(360, 175));
+        PulseTheme.styleBorderlessScrollPane(sampleScroll);
 
-        JSplitPane col1Split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, descScroll, sampleScroll);
+        JPanel sampleWrapper = new JPanel(new BorderLayout(0, 0));
+        sampleWrapper.setOpaque(false);
+        JLabel lblSampleHeader = new JLabel("Bộ Test Mẫu (Sample Test Cases)", PulseIcons.list(13, PulseTheme.SUCCESS), JLabel.LEFT);
+        lblSampleHeader.setIconTextGap(6);
+        lblSampleHeader.setFont(PulseTheme.FONT_LABEL);
+        lblSampleHeader.setForeground(PulseTheme.TEXT_SECONDARY);
+        lblSampleHeader.setOpaque(true);
+        lblSampleHeader.setBackground(PulseTheme.BG_SUBTLE);
+        lblSampleHeader.setBorder(BorderFactory.createCompoundBorder(
+                PulseTheme.subtleMatteTop(),
+                BorderFactory.createCompoundBorder(
+                        PulseTheme.subtleMatteBottom(),
+                        BorderFactory.createEmptyBorder(7, 12, 7, 12)
+                )
+        ));
+        sampleWrapper.add(lblSampleHeader, BorderLayout.NORTH);
+        sampleWrapper.add(sampleScroll, BorderLayout.CENTER);
+        sampleWrapper.setPreferredSize(new Dimension(360, 185));
+
+        JSplitPane col1Split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, descScroll, sampleWrapper);
+        PulseTheme.styleSplitPane(col1Split);
         col1Split.setResizeWeight(0.68);
-        col1.add(col1Split, BorderLayout.CENTER);
+        col1Body.add(col1Split, BorderLayout.CENTER);
+
+        PulseComponents.SectionCard col1 = new PulseComponents.SectionCard(
+                "1. Đề Bài & Test Mẫu (Problem Statement)",
+                PulseIcons.document(15, PulseTheme.PRIMARY),
+                col1Body
+        );
+        col1.setPreferredSize(new Dimension(370, 700));
 
         // 2. Column 2: Code Editor (RSyntaxTextArea)
-        JPanel col2 = new JPanel(new BorderLayout(6, 6));
-        col2.setBorder(BorderFactory.createTitledBorder("2. Trình Soạn Thảo Mã Nguồn (Source Code Editor)"));
-        col2.setPreferredSize(new Dimension(490, 700));
+        JPanel col2Body = new JPanel(new BorderLayout(0, 0));
+        col2Body.setOpaque(false);
 
-        JPanel editorToolbar = new JPanel(new MigLayout("insets 5, gap 8, fillx", "[][grow][]", "[]"));
-        editorToolbar.add(new JLabel("Ngôn ngữ:"));
+        JPanel editorToolbar = new JPanel(new MigLayout("insets 8 12 8 12, gap 8, fillx", "[][grow][]", "[]"));
+        editorToolbar.setBackground(PulseTheme.BG_SUBTLE);
+        editorToolbar.setBorder(PulseTheme.subtleMatteBottom());
+        JLabel lblLangTag = new JLabel("Ngôn ngữ:");
+        PulseTheme.styleFieldLabel(lblLangTag);
+        PulseTheme.styleComboBox(cbLanguage);
+        editorToolbar.add(lblLangTag);
         editorToolbar.add(cbLanguage);
-        btnResetCode.setBackground(new Color(241, 245, 249));
-        btnResetCode.setForeground(new Color(51, 65, 85));
+        PulseTheme.styleCompactSecondaryButton(btnResetCode);
+        PulseTheme.setIcon(btnResetCode, PulseIcons.refresh(12, PulseTheme.TEXT_SECONDARY));
         editorToolbar.add(btnResetCode, "align right");
-        col2.add(editorToolbar, BorderLayout.NORTH);
+        col2Body.add(editorToolbar, BorderLayout.NORTH);
 
         codeEditor.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_JAVA);
-        codeEditor.setCodeFoldingEnabled(true);
-        codeEditor.setAntiAliasingEnabled(true);
-        codeEditor.setFont(new Font("Consolas", Font.PLAIN, 14));
+        RTextScrollPane editorScroll = new RTextScrollPane(codeEditor);
+        PulseTheme.styleCodeEditor(codeEditor, editorScroll);
+        codeEditor.setFont(new Font(PulseTheme.MONO_FONT_FAMILY, Font.PLAIN, 14));
         codeEditor.setText(getTemplateCode(Language.JAVA));
-        col2.add(new RTextScrollPane(codeEditor), BorderLayout.CENTER);
+        col2Body.add(editorScroll, BorderLayout.CENTER);
 
-        JPanel submitBar = new JPanel(new MigLayout("insets 8, gap 10, fillx", "[grow]", "[]"));
-        btnSubmit.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        btnSubmit.setBackground(new Color(22, 163, 74)); // Emerald-600
-        btnSubmit.setForeground(Color.WHITE);
-        btnSubmit.setPreferredSize(new Dimension(180, 38));
+        JPanel submitBar = new JPanel(new MigLayout("insets 10 12 10 12, gap 10, fillx", "[grow]", "[]"));
+        submitBar.setBackground(PulseTheme.BG_SUBTLE);
+        submitBar.setBorder(PulseTheme.subtleMatteTop());
+        PulseTheme.styleSuccessButton(btnSubmit);
+        btnSubmit.setFont(new Font(PulseTheme.UI_FONT_FAMILY, Font.BOLD, 14));
+        PulseTheme.setIcon(btnSubmit, PulseIcons.play(13, Color.WHITE));
+        btnSubmit.setPreferredSize(new Dimension(180, 40));
         submitBar.add(btnSubmit, "growx");
-        col2.add(submitBar, BorderLayout.SOUTH);
+        col2Body.add(submitBar, BorderLayout.SOUTH);
+
+        PulseComponents.SectionCard col2 = new PulseComponents.SectionCard(
+                "2. Trình Soạn Thảo Mã Nguồn (Source Code Editor)",
+                PulseIcons.code(15, PulseTheme.INDIGO),
+                col2Body
+        );
+        col2.setPreferredSize(new Dimension(490, 700));
 
         // 3. Column 3: Live Judging & History
-        JPanel col3 = new JPanel(new BorderLayout(6, 6));
-        col3.setBorder(BorderFactory.createTitledBorder("3. Tiến Trình Chấm Trực Tiếp & Lịch Sử Nộp Bài"));
-        col3.setPreferredSize(new Dimension(390, 700));
+        JPanel col3Body = new JPanel(new BorderLayout(0, 0));
+        col3Body.setOpaque(false);
 
-        JPanel liveStatusPanel = new JPanel(new MigLayout("insets 8, gap 6, fillx", "[grow]", "[]"));
-        lblLiveVerdict.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblLiveVerdict.setForeground(new Color(30, 41, 59));
+        JPanel liveStatusPanel = new JPanel(new MigLayout("insets 10 12 10 12, gap 8, fillx", "[grow]", "[]"));
+        liveStatusPanel.setBackground(PulseTheme.BG_SUBTLE);
+        liveStatusPanel.setBorder(PulseTheme.subtleMatteBottom());
+        lblLiveVerdict.setFont(PulseTheme.FONT_BODY_BOLD);
+        lblLiveVerdict.setForeground(PulseTheme.TEXT_PRIMARY);
         liveStatusPanel.add(lblLiveVerdict, "wrap");
         pbJudging.setStringPainted(true);
         pbJudging.setString("Chưa có bài chấm (Idle)");
         pbJudging.setPreferredSize(new Dimension(300, 24));
+        PulseTheme.styleProgressBar(pbJudging, PulseTheme.PRIMARY);
         liveStatusPanel.add(pbJudging, "growx");
-        col3.add(liveStatusPanel, BorderLayout.NORTH);
+        col3Body.add(liveStatusPanel, BorderLayout.NORTH);
 
         String[] progCols = {"Test #", "Phán Quyết", "Thời Gian (ms)"};
         testProgressModel = new DefaultTableModel(progCols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
         testProgressTable = new JTable(testProgressModel);
-        testProgressTable.setRowHeight(26);
+        PulseTheme.styleTable(testProgressTable, 30);
+        testProgressTable.getColumnModel().getColumn(0).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.CENTER, true, PulseTheme.TEXT_MUTED));
+        testProgressTable.getColumnModel().getColumn(2).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.RIGHT, false, PulseTheme.TEXT_SECONDARY));
         setupPastelVerdictRenderer(testProgressTable, 1);
         JScrollPane progScroll = new JScrollPane(testProgressTable);
-        progScroll.setBorder(BorderFactory.createTitledBorder("Kết Quả Từng Test (RMI Callback Tức Thời)"));
+        PulseTheme.styleBorderlessScrollPane(progScroll);
+
+        JPanel progWrapper = new JPanel(new BorderLayout(0, 0));
+        progWrapper.setOpaque(false);
+        JLabel lblProgHeader = new JLabel("Kết Quả Từng Test (RMI Callback Tức Thời)", PulseIcons.bolt(13, PulseTheme.PRIMARY), JLabel.LEFT);
+        lblProgHeader.setIconTextGap(6);
+        lblProgHeader.setFont(PulseTheme.FONT_LABEL);
+        lblProgHeader.setForeground(PulseTheme.TEXT_SECONDARY);
+        lblProgHeader.setOpaque(true);
+        lblProgHeader.setBackground(PulseTheme.BG_SUBTLE);
+        lblProgHeader.setBorder(BorderFactory.createCompoundBorder(
+                PulseTheme.subtleMatteBottom(),
+                BorderFactory.createEmptyBorder(7, 12, 7, 12)
+        ));
+        progWrapper.add(lblProgHeader, BorderLayout.NORTH);
+        progWrapper.add(progScroll, BorderLayout.CENTER);
 
         String[] histCols = {"Mã ID", "Đề Bài", "Kết Quả", "Thời Gian (ms)"};
         historyModel = new DefaultTableModel(histCols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
         historyTable = new JTable(historyModel);
-        historyTable.setRowHeight(28);
+        PulseTheme.styleTable(historyTable, 32);
+        historyTable.getColumnModel().getColumn(0).setPreferredWidth(56);
+        historyTable.getColumnModel().getColumn(0).setMaxWidth(64);
+        historyTable.getColumnModel().getColumn(0).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.CENTER, true, PulseTheme.TEXT_MUTED));
+        historyTable.getColumnModel().getColumn(1).setPreferredWidth(135);
+        historyTable.getColumnModel().getColumn(1).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.LEFT, true, PulseTheme.TEXT_PRIMARY));
+        historyTable.getColumnModel().getColumn(2).setPreferredWidth(84);
+        historyTable.getColumnModel().getColumn(3).setPreferredWidth(90);
+        historyTable.getColumnModel().getColumn(3).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.RIGHT, false, PulseTheme.TEXT_SECONDARY));
         setupPastelVerdictRenderer(historyTable, 2);
 
         // Double-click history row to view submitted code & compiler diagnostics
@@ -350,28 +423,62 @@ public class ClientMainFrame extends JFrame implements ClientUiListener {
         });
 
         JScrollPane histScroll = new JScrollPane(historyTable);
-        histScroll.setBorder(BorderFactory.createTitledBorder("Lịch Sử Nộp Bài Của Tôi (Nhấp đúp xem Code/Lỗi)"));
+        PulseTheme.styleBorderlessScrollPane(histScroll);
 
-        JSplitPane col3Split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, progScroll, histScroll);
+        JPanel histWrapper = new JPanel(new BorderLayout(0, 0));
+        histWrapper.setOpaque(false);
+        JLabel lblHistHeader = new JLabel("Lịch Sử Nộp Bài Của Tôi (Nhấp đúp xem Code/Lỗi)", PulseIcons.clock(13, PulseTheme.INDIGO), JLabel.LEFT);
+        lblHistHeader.setIconTextGap(6);
+        lblHistHeader.setFont(PulseTheme.FONT_LABEL);
+        lblHistHeader.setForeground(PulseTheme.TEXT_SECONDARY);
+        lblHistHeader.setOpaque(true);
+        lblHistHeader.setBackground(PulseTheme.BG_SUBTLE);
+        lblHistHeader.setBorder(BorderFactory.createCompoundBorder(
+                PulseTheme.subtleMatteTop(),
+                BorderFactory.createCompoundBorder(
+                        PulseTheme.subtleMatteBottom(),
+                        BorderFactory.createEmptyBorder(7, 12, 7, 12)
+                )
+        ));
+        histWrapper.add(lblHistHeader, BorderLayout.NORTH);
+        histWrapper.add(histScroll, BorderLayout.CENTER);
+
+        JSplitPane col3Split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, progWrapper, histWrapper);
+        PulseTheme.styleSplitPane(col3Split);
         col3Split.setResizeWeight(0.48);
-        col3.add(col3Split, BorderLayout.CENTER);
+        col3Body.add(col3Split, BorderLayout.CENTER);
+
+        PulseComponents.SectionCard col3 = new PulseComponents.SectionCard(
+                "3. Tiến Trình Chấm Trực Tiếp & Lịch Sử Nộp Bài",
+                PulseIcons.activity(15, PulseTheme.SUCCESS),
+                col3Body
+        );
+        col3.setPreferredSize(new Dimension(390, 700));
 
         // Assemble 3 Columns with SplitPanes
         JSplitPane rightTwoCols = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, col2, col3);
+        PulseTheme.styleSplitPane(rightTwoCols);
         rightTwoCols.setResizeWeight(0.55);
 
         JSplitPane mainThreeCols = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, col1, rightTwoCols);
+        PulseTheme.styleSplitPane(mainThreeCols);
         mainThreeCols.setResizeWeight(0.30);
+
+        JPanel workspaceWrapper = new JPanel(new BorderLayout());
+        workspaceWrapper.setBackground(PulseTheme.BG_CANVAS);
+        workspaceWrapper.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        workspaceWrapper.add(mainThreeCols, BorderLayout.CENTER);
 
         // Main Tabbed Interface (Coding Workspace + Scoreboard)
         scoreboardPanel = new ScoreboardPanel(controller);
 
         JTabbedPane mainTabs = new JTabbedPane();
-        mainTabs.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        mainTabs.addTab("Không Gian Làm Bài (3 Cột)", mainThreeCols);
-        mainTabs.addTab("Bảng Xếp Hạng Trực Tiếp (ACM-ICPC)", scoreboardPanel);
+        PulseTheme.styleMainTabbedPane(mainTabs);
+        mainTabs.addTab("Không Gian Làm Bài (3 Cột)", PulseIcons.code(15, PulseTheme.PRIMARY), workspaceWrapper);
+        mainTabs.addTab("Bảng Xếp Hạng Trực Tiếp (ACM-ICPC)", PulseIcons.trophy(15, PulseTheme.WARNING), scoreboardPanel);
 
         setLayout(new BorderLayout());
+        getContentPane().setBackground(PulseTheme.BG_CANVAS);
         add(northContainer, BorderLayout.NORTH);
         add(mainTabs, BorderLayout.CENTER);
 
@@ -436,25 +543,14 @@ public class ClientMainFrame extends JFrame implements ClientUiListener {
     }
 
     private void styleConnectionChip(boolean connected) {
-        lblConnectionChip.setOpaque(true);
-        lblConnectionChip.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblConnectionChip.setFont(PulseTheme.FONT_BADGE);
         if (connected) {
-            lblConnectionChip.setText("● RMI Callback: ĐÃ KẾT NỐI");
-            lblConnectionChip.setBackground(new Color(236, 253, 245));
-            lblConnectionChip.setForeground(new Color(5, 150, 105));
-            lblConnectionChip.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(new Color(167, 243, 208), 1),
-                    BorderFactory.createEmptyBorder(6, 12, 6, 12)
-            ));
+            lblConnectionChip.setText("RMI Callback: ĐÃ KẾT NỐI");
+            lblConnectionChip.setPillStyle(PulseTheme.SUCCESS_SOFT_BG, PulseTheme.SUCCESS_SOFT_FG, PulseTheme.SUCCESS_SOFT_BORDER, PulseTheme.SUCCESS);
             btnReconnect.setVisible(false);
         } else {
-            lblConnectionChip.setText("× RMI Callback: MẤT KẾT NỐI");
-            lblConnectionChip.setBackground(new Color(254, 242, 242));
-            lblConnectionChip.setForeground(new Color(220, 38, 38));
-            lblConnectionChip.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(new Color(254, 202, 202), 1),
-                    BorderFactory.createEmptyBorder(6, 12, 6, 12)
-            ));
+            lblConnectionChip.setText("RMI Callback: MẤT KẾT NỐI");
+            lblConnectionChip.setPillStyle(PulseTheme.DANGER_SOFT_BG, PulseTheme.DANGER_SOFT_FG, PulseTheme.DANGER_SOFT_BORDER, PulseTheme.DANGER);
             btnReconnect.setVisible(true);
         }
     }
@@ -589,7 +685,7 @@ public class ClientMainFrame extends JFrame implements ClientUiListener {
             lastSelectedProblemKey = activeProblemKey;
         }
 
-        String titleText = "♦ [" + currentProblem.getCode() + "] " + currentProblem.getTitle();
+        String titleText = "[" + currentProblem.getCode() + "] " + currentProblem.getTitle();
         lblProblemTitle.setText(titleText);
         lblProblemTitle.setToolTipText(titleText);
         updateProblemLimitsLabel(getServerNowMs());
@@ -897,37 +993,54 @@ public class ClientMainFrame extends JFrame implements ClientUiListener {
         JDialog dialog = new JDialog(this,
                 "Chi Tiết Bài Nộp #" + sub.getId() + " — Đề: " + sub.getProblemCode() + " (" + sub.getLanguage() + ")",
                 JDialog.ModalityType.MODELESS);
-        dialog.setSize(700, 530);
+        dialog.setSize(740, 550);
         dialog.setLocationRelativeTo(this);
-        dialog.setLayout(new BorderLayout(10, 10));
+        dialog.setLayout(new BorderLayout(0, 0));
+        dialog.getContentPane().setBackground(PulseTheme.BG_CANVAS);
 
-        JPanel infoPanel = new JPanel(new MigLayout("insets 10 14 10 14, gap 10", "[right][grow,fill][right][grow,fill][right][grow,fill]", "[][]"));
-        infoPanel.setBorder(BorderFactory.createTitledBorder("Thông Tin Bài Nộp"));
+        JPanel body = new JPanel(new BorderLayout(10, 10));
+        body.setBackground(PulseTheme.BG_CANVAS);
+        body.setBorder(BorderFactory.createEmptyBorder(14, 16, 12, 16));
 
-        infoPanel.add(new JLabel("Mã Bài Nộp:"));
-        infoPanel.add(new JLabel("#" + sub.getId()));
-        infoPanel.add(new JLabel("Đề Bài:"));
-        infoPanel.add(new JLabel(sub.getProblemCode()));
-        infoPanel.add(new JLabel("Ngôn Ngữ:"));
-        infoPanel.add(new JLabel(String.valueOf(sub.getLanguage())), "wrap");
+        JPanel infoGrid = new JPanel(new MigLayout("insets 12 16 12 16, gap 10", "[right][grow,fill][right][grow,fill][right][grow,fill]", "[][]"));
+        infoGrid.setOpaque(false);
 
-        infoPanel.add(new JLabel("Kết Quả:"));
-        JLabel lblV = new JLabel(String.valueOf(sub.getVerdict()));
-        lblV.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        lblV.setForeground(sub.getVerdict() == Verdict.AC ? new Color(5, 150, 105) : new Color(220, 38, 38));
-        infoPanel.add(lblV);
+        infoGrid.add(styledMetaKey("Mã Bài Nộp:"));
+        infoGrid.add(styledMetaVal("#" + sub.getId()));
+        infoGrid.add(styledMetaKey("Đề Bài:"));
+        infoGrid.add(styledMetaVal(sub.getProblemCode()));
+        infoGrid.add(styledMetaKey("Ngôn Ngữ:"));
+        infoGrid.add(styledMetaVal(String.valueOf(sub.getLanguage())), "wrap");
 
-        infoPanel.add(new JLabel("Thời Gian:"));
-        infoPanel.add(new JLabel(sub.getExecutionTimeMs() + " ms"));
-        infoPanel.add(new JLabel("Trạm Chấm:"));
-        infoPanel.add(new JLabel(sub.getWorkerId() != null ? sub.getWorkerId() : "---"), "wrap");
+        infoGrid.add(styledMetaKey("Kết Quả:"));
+        String verdictStr = String.valueOf(sub.getVerdict());
+        Color[] vc = PulseTheme.resolveVerdictColors(verdictStr);
+        PulseComponents.PillLabel lblV = new PulseComponents.PillLabel(verdictStr);
+        lblV.setPillStyle(vc[0], vc[1], vc[2], vc[1]);
+        lblV.setCompactPadding();
+        infoGrid.add(lblV, "growx 0, align left");
+
+        infoGrid.add(styledMetaKey("Thời Gian:"));
+        infoGrid.add(styledMetaVal(sub.getExecutionTimeMs() + " ms"));
+        infoGrid.add(styledMetaKey("Trạm Chấm:"));
+        infoGrid.add(styledMetaVal(sub.getWorkerId() != null ? sub.getWorkerId() : "---"), "wrap");
+
+        PulseComponents.SectionCard infoCard = new PulseComponents.SectionCard(
+                "Thông Tin Bài Nộp",
+                PulseIcons.document(14, PulseTheme.PRIMARY),
+                infoGrid
+        );
 
         JTabbedPane tabs = new JTabbedPane();
+        PulseTheme.styleSubTabbedPane(tabs);
 
         JTextArea txtSource = new JTextArea(sub.getSourceCode() != null ? sub.getSourceCode() : "");
         txtSource.setEditable(false);
-        txtSource.setFont(new Font("Consolas", Font.PLAIN, 13));
-        tabs.addTab("Mã Nguồn Đã Nộp", new JScrollPane(txtSource));
+        txtSource.setFont(PulseTheme.FONT_CODE);
+        txtSource.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        JScrollPane srcScroll = new JScrollPane(txtSource);
+        PulseTheme.styleBorderlessScrollPane(srcScroll);
+        tabs.addTab("Mã Nguồn Đã Nộp", srcScroll);
 
         JTextArea txtOutput = new JTextArea(
                 (sub.getCompilerOutput() != null && !sub.getCompilerOutput().isBlank())
@@ -935,29 +1048,55 @@ public class ClientMainFrame extends JFrame implements ClientUiListener {
                         : "Không có lỗi biên dịch hoặc thông báo lỗi hệ thống."
         );
         txtOutput.setEditable(false);
-        txtOutput.setFont(new Font("Consolas", Font.PLAIN, 13));
-        tabs.addTab("Thông Báo Biên Dịch & Chẩn Đoán", new JScrollPane(txtOutput));
+        txtOutput.setFont(PulseTheme.FONT_MONO);
+        txtOutput.setBackground(PulseTheme.BG_SUBTLE);
+        txtOutput.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        JScrollPane outScroll = new JScrollPane(txtOutput);
+        PulseTheme.styleBorderlessScrollPane(outScroll);
+        outScroll.getViewport().setBackground(PulseTheme.BG_SUBTLE);
+        tabs.addTab("Thông Báo Biên Dịch & Chẩn Đoán", outScroll);
 
-        dialog.add(infoPanel, BorderLayout.NORTH);
-        dialog.add(tabs, BorderLayout.CENTER);
+        PulseComponents.RoundedPanel tabsCard = new PulseComponents.RoundedPanel(new BorderLayout());
+        tabsCard.add(tabs, BorderLayout.CENTER);
 
-        JButton btnLoadToEditor = new JButton("► Nạp Lại Vào Trình Soạn Thảo");
-        btnLoadToEditor.setBackground(new Color(37, 99, 235));
-        btnLoadToEditor.setForeground(Color.WHITE);
+        body.add(infoCard, BorderLayout.NORTH);
+        body.add(tabsCard, BorderLayout.CENTER);
+        dialog.add(body, BorderLayout.CENTER);
+
+        JButton btnLoadToEditor = new JButton("Nạp Lại Vào Trình Soạn Thảo");
+        PulseTheme.stylePrimaryButton(btnLoadToEditor);
+        PulseTheme.setIcon(btnLoadToEditor, PulseIcons.code(13, Color.WHITE));
         btnLoadToEditor.addActionListener(ev -> {
             loadSubmissionIntoEditor(sub);
             dialog.dispose();
         });
 
         JButton btnClose = new JButton("Đóng");
+        PulseTheme.styleSecondaryButton(btnClose);
         btnClose.addActionListener(ev -> dialog.dispose());
 
-        JPanel south = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JPanel south = new JPanel(new MigLayout("insets 10 16 12 16, gap 8, fillx", "push[][]", "[]"));
+        south.setBackground(PulseTheme.BG_SUBTLE);
+        south.setBorder(PulseTheme.subtleMatteTop());
         south.add(btnLoadToEditor);
         south.add(btnClose);
         dialog.add(south, BorderLayout.SOUTH);
 
         dialog.setVisible(true);
+    }
+
+    private static JLabel styledMetaKey(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(PulseTheme.FONT_LABEL);
+        l.setForeground(PulseTheme.TEXT_MUTED);
+        return l;
+    }
+
+    private static JLabel styledMetaVal(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(PulseTheme.FONT_BODY_BOLD);
+        l.setForeground(PulseTheme.TEXT_PRIMARY);
+        return l;
     }
 
     private void loadSubmissionIntoEditor(SubmissionDTO sub) {
@@ -1010,8 +1149,8 @@ public class ClientMainFrame extends JFrame implements ClientUiListener {
             setLineWrap(true);
             setWrapStyleWord(true);
             setOpaque(true);
-            setFont(new Font("Consolas", Font.PLAIN, 12));
-            setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
+            setFont(PulseTheme.FONT_MONO);
+            setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
         }
 
         @Override
@@ -1031,42 +1170,10 @@ public class ClientMainFrame extends JFrame implements ClientUiListener {
     }
 
     /**
-     * Synchronized Pastel Verdict Cell Renderer matching Master's SubmissionQueuePanel.
+     * Synchronized Rounded Verdict Badge Renderer matching Master's SubmissionQueuePanel.
      */
     private void setupPastelVerdictRenderer(JTable table, int colIndex) {
-        table.getColumnModel().getColumn(colIndex).setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                if (value != null && !isSelected) {
-                    String str = value.toString();
-                    if (str.startsWith("AC") || str.contains("Accepted")) {
-                        c.setBackground(new Color(222, 247, 236)); // Soft emerald
-                        c.setForeground(new Color(3, 84, 63));
-                    } else if (str.startsWith("WA")) {
-                        c.setBackground(new Color(253, 232, 232)); // Soft red
-                        c.setForeground(new Color(155, 28, 28));
-                    } else if (str.startsWith("TLE")) {
-                        c.setBackground(new Color(254, 240, 138)); // Soft amber
-                        c.setForeground(new Color(113, 63, 18));
-                    } else if (str.startsWith("RE")) {
-                        c.setBackground(new Color(237, 235, 254)); // Soft purple
-                        c.setForeground(new Color(85, 33, 181));
-                    } else if (str.startsWith("CE")) {
-                        c.setBackground(new Color(243, 244, 246)); // Soft gray
-                        c.setForeground(new Color(31, 41, 55));
-                    } else {
-                        c.setBackground(new Color(254, 249, 195)); // Soft yellow
-                        c.setForeground(new Color(133, 77, 14));
-                    }
-                    c.setFont(c.getFont().deriveFont(Font.BOLD, 12f));
-                } else if (!isSelected) {
-                    c.setBackground(table.getBackground());
-                    c.setForeground(table.getForeground());
-                }
-                return c;
-            }
-        });
+        table.getColumnModel().getColumn(colIndex).setCellRenderer(PulseComponents.createVerdictBadgeRenderer());
     }
 
     // =========================================================================
@@ -1359,17 +1466,14 @@ public class ClientMainFrame extends JFrame implements ClientUiListener {
             }
         }
 
-        lblContestTimerChip.setOpaque(true);
-        lblContestTimerChip.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        if (!text.equals(lblContestTimerChip.getText())) {
-            lblContestTimerChip.setText(text);
+        String cleanText = text.replace("⏱ ", "").replace("⏳ ", "").replace("■ ", "");
+        lblContestTimerChip.setFont(PulseTheme.FONT_BADGE);
+        if (!cleanText.equals(lblContestTimerChip.getText())) {
+            lblContestTimerChip.setText(cleanText);
         }
-        lblContestTimerChip.setBackground(bg);
-        lblContestTimerChip.setForeground(fg);
-        lblContestTimerChip.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(border, 1),
-                BorderFactory.createEmptyBorder(6, 12, 6, 12)
-        ));
+        lblContestTimerChip.setIcon(PulseIcons.clock(13, fg));
+        lblContestTimerChip.setIconTextGap(6);
+        lblContestTimerChip.setPillStyle(bg, fg, border);
 
         if (currentContestState != null && currentContestState.getContestTitle() != null
                 && !currentContestState.getContestTitle().isBlank()) {
@@ -1435,32 +1539,32 @@ public class ClientMainFrame extends JFrame implements ClientUiListener {
 
         if (submissionInFlight || activeSubmissionId != null) {
             enabled = false;
-            text = "⏳ Đang Chấm Bài...";
-            bg = new Color(148, 163, 184);
+            text = "Đang Chấm Bài...";
+            bg = PulseTheme.TEXT_FAINT;
         } else if (currentContestState != null && !currentContestState.isSubmissionAllowedAt(serverNow)) {
             enabled = false;
             String status = resolveEffectiveStatus(currentContestState, serverNow);
             if ("NOT_STARTED".equals(status)) {
-                text = "⏳ Chưa Đến Giờ Mở Đề";
+                text = "Chưa Đến Giờ Mở Đề";
             } else if (currentContestState.isSubmissionsLocked()) {
-                text = "■ Đã Khóa Nộp Bài";
+                text = "Đã Khóa Nộp Bài";
             } else {
-                text = "■ Đã Hết Giờ Làm Bài";
+                text = "Đã Hết Giờ Làm Bài";
             }
-            bg = new Color(220, 38, 38);
+            bg = PulseTheme.DANGER;
         } else if (currentProblem == null) {
             enabled = false;
-            text = "■ Chưa Có Đề Bài Khả Dụng";
-            bg = new Color(148, 163, 184);
+            text = "Chưa Có Đề Bài Khả Dụng";
+            bg = PulseTheme.TEXT_FAINT;
         } else if (!currentProblem.isAvailableAt(serverNow)) {
             enabled = false;
             String schedStatus = currentProblem.getScheduleStatus(serverNow);
-            text = "UPCOMING".equals(schedStatus) ? "⏳ Đề Bài Chưa Mở" : "■ Đề Bài Đã Đóng";
-            bg = new Color(220, 38, 38);
+            text = "UPCOMING".equals(schedStatus) ? "Đề Bài Chưa Mở" : "Đề Bài Đã Đóng";
+            bg = PulseTheme.DANGER;
         } else {
             enabled = true;
-            text = "► Nộp Bài Chấm (Submit Solution)";
-            bg = new Color(22, 163, 74);
+            text = "Nộp Bài Chấm (Submit Solution)";
+            bg = PulseTheme.SUCCESS;
         }
 
         if (btnSubmit.isEnabled() != enabled) {
@@ -1470,7 +1574,17 @@ public class ClientMainFrame extends JFrame implements ClientUiListener {
             btnSubmit.setText(text);
         }
         if (!bg.equals(btnSubmit.getBackground())) {
-            btnSubmit.setBackground(bg);
+            if (PulseTheme.SUCCESS.equals(bg)) {
+                PulseTheme.styleSuccessButton(btnSubmit);
+                PulseTheme.setIcon(btnSubmit, PulseIcons.play(13, Color.WHITE));
+            } else if (PulseTheme.DANGER.equals(bg)) {
+                PulseTheme.styleDangerButton(btnSubmit);
+                PulseTheme.setIcon(btnSubmit, PulseIcons.lock(13, Color.WHITE));
+            } else {
+                PulseTheme.styleMutedSolidButton(btnSubmit);
+                PulseTheme.setIcon(btnSubmit, PulseIcons.clock(13, Color.WHITE));
+            }
+            btnSubmit.setFont(new Font(PulseTheme.UI_FONT_FAMILY, Font.BOLD, 14));
         }
     }
 

@@ -16,6 +16,10 @@
 
     <name>PulseOJ :: Frontend (Pure Swing Desktop UI + FlatLaf + MigLayout)</name>
 
+    <properties>
+        <exec.mainClass>com.vku.pulseoj.frontend.MasterAppLauncher</exec.mainClass>
+    </properties>
+
     <dependencies>
         <!-- Project Modules -->
         <dependency>
@@ -60,7 +64,7 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.2.0</version>
                 <configuration>
-                    <mainClass>com.vku.pulseoj.frontend.MasterAppLauncher</mainClass>
+                    <mainClass>${exec.mainClass}</mainClass>
                 </configuration>
             </plugin>
         </plugins>

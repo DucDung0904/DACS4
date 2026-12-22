@@ -4,6 +4,9 @@ import com.vku.pulseoj.backend.master.MasterBackendController;
 import com.vku.pulseoj.common.dto.JudgeResultDTO;
 import com.vku.pulseoj.common.dto.SubmissionDTO;
 import com.vku.pulseoj.common.enums.Verdict;
+import com.vku.pulseoj.frontend.ui.theme.PulseComponents;
+import com.vku.pulseoj.frontend.ui.theme.PulseIcons;
+import com.vku.pulseoj.frontend.ui.theme.PulseTheme;
 import net.miginfocom.swing.MigLayout;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +22,7 @@ import javax.swing.JTable;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextPane;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
@@ -50,30 +54,31 @@ public class SubmissionQueuePanel extends JPanel {
     private final MasterBackendController controller;
     private final DefaultTableModel tableModel;
     private final JTable table;
-    private final JLabel lblStats = new JLabel("Submissions in DB: 0 | Queue: 0");
+    private final PulseComponents.PillLabel lblStats = new PulseComponents.PillLabel("Submissions in DB: 0 | Queue: 0");
     private final JTextPane txtDispatcherLog = new JTextPane();
 
     public SubmissionQueuePanel(MasterBackendController controller) {
         this.controller = controller;
-        setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        setLayout(new BorderLayout(12, 12));
+        setBackground(PulseTheme.BG_CANVAS);
+        setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
         // Top Stats bar
-        JPanel topBar = new JPanel(new MigLayout("insets 4 8 8 8, fillx", "[grow][]", "[]"));
-        lblStats.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblStats.setForeground(new Color(51, 65, 85));
+        JPanel topBar = new JPanel(new MigLayout("insets 0, fillx", "[grow][]", "[]"));
+        topBar.setOpaque(false);
+        lblStats.setPillStyle(PulseTheme.BG_SURFACE, PulseTheme.TEXT_SECONDARY, PulseTheme.BORDER_LIGHT, PulseTheme.SUCCESS);
+        lblStats.setFont(PulseTheme.FONT_LABEL);
         topBar.add(lblStats, "align left");
 
-        JPanel rightControls = new JPanel(new MigLayout("insets 0, gap 10", "[][]", "[]"));
-        JLabel lblHint = new JLabel("► Nhấp đúp chuột vào bài nộp để xem mã nguồn & chẩn đoán");
-        lblHint.setFont(new Font("Segoe UI", Font.ITALIC, 11));
-        lblHint.setForeground(new Color(100, 116, 139));
+        JPanel rightControls = new JPanel(new MigLayout("insets 0, gap 12", "[][]", "[]"));
+        rightControls.setOpaque(false);
+        JLabel lblHint = new JLabel("Nhấp đúp chuột vào bài nộp để xem mã nguồn & chẩn đoán");
+        PulseTheme.styleHintLabel(lblHint);
         rightControls.add(lblHint);
 
-        JButton btnRefresh = new JButton("► Làm Mới Hàng Đợi");
-        btnRefresh.setBackground(new Color(37, 99, 235));
-        btnRefresh.setForeground(Color.WHITE);
-        btnRefresh.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        JButton btnRefresh = new JButton("Làm Mới Hàng Đợi");
+        PulseTheme.stylePrimaryButton(btnRefresh);
+        PulseTheme.setIcon(btnRefresh, PulseIcons.refresh(13, Color.WHITE));
         btnRefresh.addActionListener(e -> refreshSubmissionsAsync());
         rightControls.add(btnRefresh);
 
@@ -87,76 +92,58 @@ public class SubmissionQueuePanel extends JPanel {
             public boolean isCellEditable(int r, int c) { return false; }
         };
         table = new JTable(tableModel);
-        table.setRowHeight(30);
-
-        // Custom Modern Badge Cell Renderer for Verdict column (index 4)
-        table.getColumnModel().getColumn(4).setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                if (value != null && !isSelected) {
-                    String str = value.toString();
-                    if (str.startsWith("AC") || str.contains("Accepted")) {
-                        c.setBackground(new Color(222, 247, 236)); // Soft emerald
-                        c.setForeground(new Color(3, 84, 63));
-                    } else if (str.startsWith("WA")) {
-                        c.setBackground(new Color(253, 232, 232)); // Soft red
-                        c.setForeground(new Color(155, 28, 28));
-                    } else if (str.startsWith("TLE")) {
-                        c.setBackground(new Color(254, 240, 138)); // Soft amber
-                        c.setForeground(new Color(113, 63, 18));
-                    } else if (str.startsWith("RE")) {
-                        c.setBackground(new Color(237, 235, 254)); // Soft purple
-                        c.setForeground(new Color(85, 33, 181));
-                    } else if (str.startsWith("CE")) {
-                        c.setBackground(new Color(243, 244, 246)); // Soft gray
-                        c.setForeground(new Color(31, 41, 55));
-                    } else if (str.startsWith("RUNNING")) {
-                        c.setBackground(new Color(225, 239, 254)); // Soft blue
-                        c.setForeground(new Color(30, 66, 159));
-                    } else {
-                        c.setBackground(new Color(254, 249, 195)); // Soft yellow
-                        c.setForeground(new Color(133, 77, 14));
-                    }
-                    c.setFont(c.getFont().deriveFont(Font.BOLD, 12f));
-                }
-                return c;
-            }
-        });
+        PulseTheme.styleTable(table, 36);
+        table.getColumnModel().getColumn(0).setMaxWidth(76);
+        table.getColumnModel().getColumn(0).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.CENTER, true, PulseTheme.TEXT_MUTED));
+        table.getColumnModel().getColumn(3).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.CENTER, true, PulseTheme.TEXT_SECONDARY));
+        table.getColumnModel().getColumn(4).setPreferredWidth(145);
+        table.getColumnModel().getColumn(4).setCellRenderer(PulseComponents.createVerdictBadgeRenderer());
+        table.getColumnModel().getColumn(5).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.RIGHT, false, PulseTheme.TEXT_SECONDARY));
+        table.getColumnModel().getColumn(7).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.CENTER, false, PulseTheme.TEXT_MUTED));
 
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setBorder(BorderFactory.createLineBorder(new Color(226, 232, 240), 1));
+        PulseTheme.styleBorderlessScrollPane(scrollPane);
 
-        JPanel queuePanel = new JPanel(new BorderLayout());
-        queuePanel.setBorder(BorderFactory.createTitledBorder("Hàng Đợi Bài Nộp Thời Gian Thực (Live Queue)"));
-        queuePanel.add(scrollPane, BorderLayout.CENTER);
+        PulseComponents.SectionCard queuePanel = new PulseComponents.SectionCard(
+                "Hàng Đợi Bài Nộp Thời Gian Thực (Live Queue)",
+                PulseIcons.list(15, PulseTheme.PRIMARY),
+                scrollPane
+        );
 
         // Bottom Dispatcher & Auto-Failover Log Panel
         txtDispatcherLog.setEditable(false);
-        txtDispatcherLog.setFont(new Font("Consolas", Font.PLAIN, 12));
-        txtDispatcherLog.setBackground(new Color(248, 250, 252));
+        txtDispatcherLog.setFont(PulseTheme.FONT_MONO);
+        txtDispatcherLog.setBackground(PulseTheme.BG_SUBTLE);
+        txtDispatcherLog.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
 
         JScrollPane logScrollPane = new JScrollPane(txtDispatcherLog);
-        logScrollPane.setBorder(BorderFactory.createLineBorder(new Color(226, 232, 240), 1));
+        PulseTheme.styleBorderlessScrollPane(logScrollPane);
+        logScrollPane.getViewport().setBackground(PulseTheme.BG_SUBTLE);
 
-        JPanel logHeader = new JPanel(new MigLayout("insets 0 4 4 4, fillx", "[grow][]", "[]"));
-        JLabel lblLogHint = new JLabel("Theo dõi sự kiện phân phối bài chấm, lỗi worker và thu hồi bài tự động (Auto-Failover)");
-        lblLogHint.setFont(new Font("Segoe UI", Font.ITALIC, 11));
-        lblLogHint.setForeground(new Color(100, 116, 139));
+        JPanel logHeaderRight = new JPanel(new MigLayout("insets 0, gap 10", "[][]", "[]"));
+        logHeaderRight.setOpaque(false);
+        JLabel lblLogHint = new JLabel("Theo dõi phân phối bài chấm, lỗi worker & Auto-Failover");
+        PulseTheme.styleHintLabel(lblLogHint);
         JButton btnClearLog = new JButton("Xóa Nhật Ký");
-        btnClearLog.setBackground(new Color(241, 245, 249));
-        btnClearLog.setForeground(new Color(51, 65, 85));
-        btnClearLog.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        PulseTheme.styleCompactSecondaryButton(btnClearLog);
+        PulseTheme.setIcon(btnClearLog, PulseIcons.close(11, PulseTheme.TEXT_SECONDARY));
         btnClearLog.addActionListener(e -> txtDispatcherLog.setText(""));
-        logHeader.add(lblLogHint, "align left");
-        logHeader.add(btnClearLog, "align right");
+        logHeaderRight.add(lblLogHint);
+        logHeaderRight.add(btnClearLog);
 
-        JPanel logPanel = new JPanel(new BorderLayout(4, 4));
-        logPanel.setBorder(BorderFactory.createTitledBorder("Nhật Ký Điều Phối & Auto-Failover (Failover & Dispatcher Log)"));
-        logPanel.add(logHeader, BorderLayout.NORTH);
-        logPanel.add(logScrollPane, BorderLayout.CENTER);
+        PulseComponents.SectionCard logPanel = new PulseComponents.SectionCard(
+                "Nhật Ký Điều Phối & Auto-Failover (Failover & Dispatcher Log)",
+                PulseIcons.terminal(15, PulseTheme.INDIGO),
+                logHeaderRight,
+                logScrollPane
+        );
 
         JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, queuePanel, logPanel);
+        PulseTheme.styleSplitPane(splitPane);
         splitPane.setResizeWeight(0.68);
         add(splitPane, BorderLayout.CENTER);
 
@@ -191,49 +178,60 @@ public class SubmissionQueuePanel extends JPanel {
                 JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this),
                         "Chi Tiết Bài Nộp #" + sub.getId() + " — Thí sinh: " + sub.getContestantUsername() + " [" + sub.getProblemCode() + "]",
                         JDialog.ModalityType.MODELESS);
-                dialog.setSize(700, 540);
+                dialog.setSize(740, 560);
                 dialog.setLocationRelativeTo(this);
-                dialog.setLayout(new BorderLayout(10, 10));
+                dialog.setLayout(new BorderLayout(0, 0));
+                dialog.getContentPane().setBackground(PulseTheme.BG_CANVAS);
 
-                JPanel infoPanel = new JPanel(new MigLayout("insets 10 14 10 14, gap 10", "[right][grow,fill][right][grow,fill][right][grow,fill]", "[][][]"));
-                infoPanel.setBorder(BorderFactory.createTitledBorder("Thông Tin Bài Nộp"));
+                JPanel body = new JPanel(new BorderLayout(10, 10));
+                body.setBackground(PulseTheme.BG_CANVAS);
+                body.setBorder(BorderFactory.createEmptyBorder(14, 16, 12, 16));
 
-                infoPanel.add(new JLabel("Mã Bài Nộp:"));
-                infoPanel.add(new JLabel("#" + sub.getId()));
-                infoPanel.add(new JLabel("Thí Sinh:"));
-                infoPanel.add(new JLabel(sub.getContestantUsername()));
-                infoPanel.add(new JLabel("Đề Bài:"));
-                infoPanel.add(new JLabel(sub.getProblemCode()), "wrap");
+                JPanel infoGrid = new JPanel(new MigLayout("insets 12 16 12 16, gap 10", "[right][grow,fill][right][grow,fill][right][grow,fill]", "[][][]"));
+                infoGrid.setOpaque(false);
 
-                infoPanel.add(new JLabel("Ngôn Ngữ:"));
-                infoPanel.add(new JLabel(String.valueOf(sub.getLanguage())));
-                infoPanel.add(new JLabel("Kết Quả:"));
-                JLabel lblV = new JLabel(String.valueOf(sub.getVerdict()));
-                lblV.setFont(new Font("Segoe UI", Font.BOLD, 12));
-                if (sub.getVerdict() == Verdict.AC) {
-                    lblV.setForeground(new Color(5, 150, 105));
-                } else if (sub.getVerdict() == Verdict.PENDING || sub.getVerdict() == Verdict.RUNNING) {
-                    lblV.setForeground(new Color(37, 99, 235));
-                } else {
-                    lblV.setForeground(new Color(220, 38, 38));
-                }
-                infoPanel.add(lblV);
-                infoPanel.add(new JLabel("Trạm Chấm:"));
-                infoPanel.add(new JLabel(sub.getWorkerId() != null ? sub.getWorkerId() : "---"), "wrap");
+                infoGrid.add(styledMetaKey("Mã Bài Nộp:"));
+                infoGrid.add(styledMetaValue("#" + sub.getId()));
+                infoGrid.add(styledMetaKey("Thí Sinh:"));
+                infoGrid.add(styledMetaValue(sub.getContestantUsername()));
+                infoGrid.add(styledMetaKey("Đề Bài:"));
+                infoGrid.add(styledMetaValue(sub.getProblemCode()), "wrap");
 
-                infoPanel.add(new JLabel("Thời Gian:"));
-                infoPanel.add(new JLabel(sub.getExecutionTimeMs() + " ms"));
-                infoPanel.add(new JLabel("Bộ Nhớ:"));
-                infoPanel.add(new JLabel(sub.getMemoryUsedKb() + " KB"));
-                infoPanel.add(new JLabel("Thời Điểm:"));
-                infoPanel.add(new JLabel(sub.getSubmittedAt() > 0 ? formatEpochTime(sub.getSubmittedAt()) : "N/A"), "wrap");
+                infoGrid.add(styledMetaKey("Ngôn Ngữ:"));
+                infoGrid.add(styledMetaValue(String.valueOf(sub.getLanguage())));
+                infoGrid.add(styledMetaKey("Kết Quả:"));
+                String verdictStr = String.valueOf(sub.getVerdict());
+                Color[] vc = PulseTheme.resolveVerdictColors(verdictStr);
+                PulseComponents.PillLabel lblV = new PulseComponents.PillLabel(verdictStr);
+                lblV.setPillStyle(vc[0], vc[1], vc[2], vc[1]);
+                lblV.setCompactPadding();
+                infoGrid.add(lblV, "growx 0, align left");
+                infoGrid.add(styledMetaKey("Trạm Chấm:"));
+                infoGrid.add(styledMetaValue(sub.getWorkerId() != null ? sub.getWorkerId() : "---"), "wrap");
+
+                infoGrid.add(styledMetaKey("Thời Gian:"));
+                infoGrid.add(styledMetaValue(sub.getExecutionTimeMs() + " ms"));
+                infoGrid.add(styledMetaKey("Bộ Nhớ:"));
+                infoGrid.add(styledMetaValue(sub.getMemoryUsedKb() + " KB"));
+                infoGrid.add(styledMetaKey("Thời Điểm:"));
+                infoGrid.add(styledMetaValue(sub.getSubmittedAt() > 0 ? formatEpochTime(sub.getSubmittedAt()) : "N/A"), "wrap");
+
+                PulseComponents.SectionCard infoCard = new PulseComponents.SectionCard(
+                        "Thông Tin Bài Nộp",
+                        PulseIcons.document(14, PulseTheme.PRIMARY),
+                        infoGrid
+                );
 
                 JTabbedPane tabs = new JTabbedPane();
+                PulseTheme.styleSubTabbedPane(tabs);
 
                 JTextArea txtSource = new JTextArea(sub.getSourceCode() != null ? sub.getSourceCode() : "");
                 txtSource.setEditable(false);
-                txtSource.setFont(new Font("Consolas", Font.PLAIN, 13));
-                tabs.addTab("Mã Nguồn Đã Nộp", new JScrollPane(txtSource));
+                txtSource.setFont(PulseTheme.FONT_CODE);
+                txtSource.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+                JScrollPane srcScroll = new JScrollPane(txtSource);
+                PulseTheme.styleBorderlessScrollPane(srcScroll);
+                tabs.addTab("Mã Nguồn Đã Nộp", srcScroll);
 
                 JTextArea txtOutput = new JTextArea(
                         (sub.getCompilerOutput() != null && !sub.getCompilerOutput().isBlank())
@@ -241,21 +239,47 @@ public class SubmissionQueuePanel extends JPanel {
                                 : "Không có lỗi biên dịch hoặc thông báo lỗi hệ thống."
                 );
                 txtOutput.setEditable(false);
-                txtOutput.setFont(new Font("Consolas", Font.PLAIN, 13));
-                tabs.addTab("Thông Báo Biên Dịch & Chẩn Đoán", new JScrollPane(txtOutput));
+                txtOutput.setFont(PulseTheme.FONT_MONO);
+                txtOutput.setBackground(PulseTheme.BG_SUBTLE);
+                txtOutput.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+                JScrollPane outScroll = new JScrollPane(txtOutput);
+                PulseTheme.styleBorderlessScrollPane(outScroll);
+                outScroll.getViewport().setBackground(PulseTheme.BG_SUBTLE);
+                tabs.addTab("Thông Báo Biên Dịch & Chẩn Đoán", outScroll);
 
-                dialog.add(infoPanel, BorderLayout.NORTH);
-                dialog.add(tabs, BorderLayout.CENTER);
+                PulseComponents.RoundedPanel tabsCard = new PulseComponents.RoundedPanel(new BorderLayout());
+                tabsCard.add(tabs, BorderLayout.CENTER);
+
+                body.add(infoCard, BorderLayout.NORTH);
+                body.add(tabsCard, BorderLayout.CENTER);
+                dialog.add(body, BorderLayout.CENTER);
 
                 JButton btnClose = new JButton("Đóng");
+                PulseTheme.styleSecondaryButton(btnClose);
                 btnClose.addActionListener(ev -> dialog.dispose());
-                JPanel south = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+                JPanel south = new JPanel(new MigLayout("insets 10 16 12 16, fillx", "push[]", "[]"));
+                south.setBackground(PulseTheme.BG_SUBTLE);
+                south.setBorder(PulseTheme.subtleMatteTop());
                 south.add(btnClose);
                 dialog.add(south, BorderLayout.SOUTH);
 
                 dialog.setVisible(true);
             });
         });
+    }
+
+    private static JLabel styledMetaKey(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(PulseTheme.FONT_LABEL);
+        l.setForeground(PulseTheme.TEXT_MUTED);
+        return l;
+    }
+
+    private static JLabel styledMetaValue(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(PulseTheme.FONT_BODY_BOLD);
+        l.setForeground(PulseTheme.TEXT_PRIMARY);
+        return l;
     }
 
     public void refreshSubmissionsAsync() {

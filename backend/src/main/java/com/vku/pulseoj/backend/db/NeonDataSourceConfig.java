@@ -124,9 +124,12 @@ public class NeonDataSourceConfig {
             }
         }
 
+        ClassLoader previousClassLoader = Thread.currentThread().getContextClassLoader();
         try {
+            Thread.currentThread().setContextClassLoader(NeonDataSourceConfig.class.getClassLoader());
             HikariConfig config = new HikariConfig();
             config.setPoolName("PulseOJ-Neon-Pool");
+            config.setDriverClassName("org.postgresql.Driver");
             config.setJdbcUrl(dbUrl);
 
             if (dbUser != null && !dbUser.isBlank()) {
@@ -171,6 +174,8 @@ public class NeonDataSourceConfig {
             dataSource = null;
             isMockMode = true;
             isInitialized = true;
+        } finally {
+            Thread.currentThread().setContextClassLoader(previousClassLoader);
         }
     }
 

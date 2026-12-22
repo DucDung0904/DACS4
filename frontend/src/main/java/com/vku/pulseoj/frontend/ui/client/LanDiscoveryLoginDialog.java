@@ -1,6 +1,9 @@
 package com.vku.pulseoj.frontend.ui.client;
 
 import com.vku.pulseoj.backend.client.ClientBackendController;
+import com.vku.pulseoj.frontend.ui.theme.PulseComponents;
+import com.vku.pulseoj.frontend.ui.theme.PulseIcons;
+import com.vku.pulseoj.frontend.ui.theme.PulseTheme;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.BorderFactory;
@@ -30,11 +33,11 @@ public class LanDiscoveryLoginDialog extends JDialog {
 
     private final JTextField txtHost = new JTextField("127.0.0.1", 14);
     private final JTextField txtPort = new JTextField("1099", 6);
-    private final JButton btnDiscover = new JButton("● Tự Động Tìm Máy Chủ LAN (UDP :8888)");
+    private final JButton btnDiscover = new JButton("Tự Động Tìm Máy Chủ LAN (UDP :8888)");
 
     private final JTextField txtUsername = new JTextField("student01", 14);
     private final JPasswordField txtPassword = new JPasswordField("password123", 14);
-    private final JButton btnLogin = new JButton("► Kết Nối & Vào Phòng Thi");
+    private final JButton btnLogin = new JButton("Kết Nối & Vào Phòng Thi");
     private final JLabel lblStatus = new JLabel("Nhấn 'Tự Động Tìm Máy Chủ LAN' hoặc 'Kết Nối' để bắt đầu.");
 
     public LanDiscoveryLoginDialog(JFrame parent, ClientBackendController controller) {
@@ -42,64 +45,88 @@ public class LanDiscoveryLoginDialog extends JDialog {
         this.controller = controller;
 
         setLayout(new BorderLayout(0, 0));
-        setSize(520, 440);
+        getContentPane().setBackground(PulseTheme.BG_CANVAS);
+        setSize(540, 495);
         setResizable(false);
         setLocationRelativeTo(parent);
 
         // 1. Modern Header Banner
-        JPanel headerBanner = new JPanel(new MigLayout("insets 14 20 14 20, fillx", "[grow]", "[][]"));
-        headerBanner.setBackground(Color.WHITE);
-        headerBanner.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(226, 232, 240)));
-
-        JLabel lblTitle = new JLabel("♦ PULSE OJ — CONTESTANT LOGIN");
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 17));
-        lblTitle.setForeground(new Color(15, 23, 42));
-        lblTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 12));
-
-        JLabel lblSubtitle = new JLabel("Cổng Đăng Nhập Thí Sinh • Tự Động Khám Phá LAN (UDP :8888)");
-        lblSubtitle.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblSubtitle.setForeground(new Color(100, 116, 139));
-        lblSubtitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 12));
-
-        headerBanner.add(lblTitle, "wrap");
-        headerBanner.add(lblSubtitle);
+        JPanel headerBanner = PulseComponents.createHeaderBanner(
+                "PulseOJ",
+                "CONTESTANT",
+                PulseTheme.PRIMARY_SOFT_BG,
+                PulseTheme.PRIMARY_SOFT_FG,
+                PulseTheme.PRIMARY_SOFT_BORDER,
+                "Cổng Đăng Nhập Thí Sinh • Tự Động Khám Phá LAN (UDP :8888)",
+                PulseTheme.PRIMARY,
+                PulseTheme.INDIGO,
+                null
+        );
         add(headerBanner, BorderLayout.NORTH);
 
         // 2. Body Form
-        JPanel bodyPanel = new JPanel(new MigLayout("insets 16 20 16 20, gap 10, fillx", "[][grow]", "[]"));
+        JPanel bodyPanel = new JPanel(new MigLayout("insets 16 22 18 22, gap 12, fillx", "[grow]", "[]"));
+        bodyPanel.setBackground(PulseTheme.BG_CANVAS);
 
         // Server Connection Section
-        JPanel serverPanel = new JPanel(new MigLayout("insets 8, gap 8, fillx", "[][grow][][]", "[]"));
-        serverPanel.setBorder(BorderFactory.createTitledBorder("Kết Nối Máy Chủ Chấm (Master Server)"));
-        serverPanel.add(new JLabel("IP Máy chủ:"));
-        serverPanel.add(txtHost, "growx");
-        serverPanel.add(new JLabel("Cổng RMI:"));
-        serverPanel.add(txtPort, "wrap");
+        JPanel serverInner = new JPanel(new MigLayout("insets 12 14 12 14, gap 10 8, fillx", "[][grow][][]", "[]"));
+        serverInner.setOpaque(false);
+        PulseTheme.styleTextField(txtHost, "127.0.0.1");
+        PulseTheme.styleTextField(txtPort, "1099");
 
-        btnDiscover.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnDiscover.setBackground(new Color(241, 245, 249));
-        btnDiscover.setForeground(new Color(30, 41, 59));
-        serverPanel.add(btnDiscover, "span 4, growx");
-        bodyPanel.add(serverPanel, "span 2, growx, wrap");
+        JLabel lblIp = new JLabel("IP Máy chủ:");
+        PulseTheme.styleFieldLabel(lblIp);
+        JLabel lblPort = new JLabel("Cổng RMI:");
+        PulseTheme.styleFieldLabel(lblPort);
+
+        serverInner.add(lblIp);
+        serverInner.add(txtHost, "growx, h 34!");
+        serverInner.add(lblPort);
+        serverInner.add(txtPort, "w 76!, h 34!, wrap");
+
+        PulseTheme.styleSoftButton(btnDiscover, PulseTheme.PRIMARY_SOFT_BG, PulseTheme.PRIMARY_SOFT_FG, PulseTheme.PRIMARY_SOFT_BORDER);
+        PulseTheme.setIcon(btnDiscover, PulseIcons.search(14, PulseTheme.PRIMARY_SOFT_FG));
+        serverInner.add(btnDiscover, "span 4, growx, h 34!");
+
+        PulseComponents.SectionCard serverCard = new PulseComponents.SectionCard(
+                "Kết Nối Máy Chủ Chấm (Master Server)",
+                PulseIcons.server(14, PulseTheme.PRIMARY),
+                serverInner
+        );
+        bodyPanel.add(serverCard, "growx, wrap");
 
         // Credentials Section
-        JPanel credPanel = new JPanel(new MigLayout("insets 8, gap 8, fillx", "[][grow]", "[]"));
-        credPanel.setBorder(BorderFactory.createTitledBorder("Tài Khoản Thí Sinh Dự Thi"));
-        credPanel.add(new JLabel("Tài khoản:"));
-        credPanel.add(txtUsername, "growx, wrap");
-        credPanel.add(new JLabel("Mật khẩu:"));
-        credPanel.add(txtPassword, "growx, wrap");
-        bodyPanel.add(credPanel, "span 2, growx, wrap");
+        JPanel credInner = new JPanel(new MigLayout("insets 12 14 12 14, gap 10 8, fillx", "[right][grow]", "[]"));
+        credInner.setOpaque(false);
+        PulseTheme.styleTextField(txtUsername, "Nhập tên đăng nhập...");
+        PulseTheme.stylePasswordField(txtPassword, "Nhập mật khẩu...");
+
+        JLabel lblUser = new JLabel("Tài khoản:");
+        PulseTheme.styleFieldLabel(lblUser);
+        JLabel lblPass = new JLabel("Mật khẩu:");
+        PulseTheme.styleFieldLabel(lblPass);
+
+        credInner.add(lblUser);
+        credInner.add(txtUsername, "growx, h 34!, wrap");
+        credInner.add(lblPass);
+        credInner.add(txtPassword, "growx, h 34!, wrap");
+
+        PulseComponents.SectionCard credCard = new PulseComponents.SectionCard(
+                "Tài Khoản Thí Sinh Dự Thi",
+                PulseIcons.users(14, PulseTheme.INDIGO),
+                credInner
+        );
+        bodyPanel.add(credCard, "growx, wrap");
 
         // Status & Action
-        lblStatus.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblStatus.setForeground(new Color(100, 116, 139));
-        bodyPanel.add(lblStatus, "span 2, wrap");
+        lblStatus.setFont(PulseTheme.FONT_SUBTITLE);
+        lblStatus.setForeground(PulseTheme.TEXT_MUTED);
+        bodyPanel.add(lblStatus, "growx, wrap");
 
-        btnLogin.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnLogin.setBackground(new Color(37, 99, 235));
-        btnLogin.setForeground(Color.WHITE);
-        bodyPanel.add(btnLogin, "span 2, growx, h 38!, gaptop 4");
+        PulseTheme.stylePrimaryButton(btnLogin);
+        btnLogin.setFont(new Font(PulseTheme.UI_FONT_FAMILY, Font.BOLD, 13));
+        PulseTheme.setIcon(btnLogin, PulseIcons.play(12, Color.WHITE));
+        bodyPanel.add(btnLogin, "growx, h 42!, gaptop 2");
 
         add(bodyPanel, BorderLayout.CENTER);
 

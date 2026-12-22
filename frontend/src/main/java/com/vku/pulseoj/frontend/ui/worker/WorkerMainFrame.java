@@ -6,6 +6,9 @@ import com.vku.pulseoj.common.dto.JudgeResultDTO;
 import com.vku.pulseoj.common.dto.SubmissionDTO;
 import com.vku.pulseoj.common.enums.Verdict;
 import com.vku.pulseoj.common.enums.WorkerStatus;
+import com.vku.pulseoj.frontend.ui.theme.PulseComponents;
+import com.vku.pulseoj.frontend.ui.theme.PulseIcons;
+import com.vku.pulseoj.frontend.ui.theme.PulseTheme;
 import net.miginfocom.swing.MigLayout;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,13 +58,13 @@ public final class WorkerMainFrame extends JFrame implements WorkerUiListener {
 
     private final JTextField txtMasterHost = new JTextField("127.0.0.1", 14);
     private final JTextField txtMasterPort = new JTextField("1099", 6);
-    private final JButton btnDiscover = new JButton("● Tự Tìm Master (UDP :8888)");
-    private final JButton btnConnect = new JButton("► Kết Nối Cụm Master");
-    private final JCheckBox chkSlowMode = new JCheckBox("♦ Chế Độ Demo Chậm (400ms / test case)", true);
-    private final JButton btnCrash = new JButton("× Giả Lập Sập Máy Chấm (Kill Node)");
+    private final JButton btnDiscover = new JButton("Tự Tìm Master (UDP :8888)");
+    private final JButton btnConnect = new JButton("Kết Nối Cụm Master");
+    private final JCheckBox chkSlowMode = new JCheckBox("Chế Độ Demo Chậm (400ms / test case)", true);
+    private final JButton btnCrash = new JButton("Giả Lập Sập Máy Chấm (Kill Node)");
 
-    private final JLabel lblWorkerIdChip = new JLabel();
-    private final JLabel lblStatusChip = new JLabel("● OFFLINE (CHƯA KẾT NỐI)");
+    private final PulseComponents.PillLabel lblWorkerIdChip = new PulseComponents.PillLabel();
+    private final PulseComponents.PillLabel lblStatusChip = new PulseComponents.PillLabel("OFFLINE (CHƯA KẾT NỐI)");
     private final JLabel lblCurrentTask = new JLabel("Đang chờ nhận bài nộp từ Master Server...");
     private final JProgressBar pbTestProgress = new JProgressBar(0, 100);
     private final JTextArea txtConsole = new JTextArea();
@@ -84,116 +87,163 @@ public final class WorkerMainFrame extends JFrame implements WorkerUiListener {
         chkSlowMode.setSelected(controller.isDemoSlowMode());
 
         setLayout(new BorderLayout(0, 0));
+        getContentPane().setBackground(PulseTheme.BG_CANVAS);
 
         // 1. Top Header Banner (Synchronized with MasterMainFrame)
-        JPanel headerBanner = new JPanel(new MigLayout("insets 12 18 12 18, fillx", "[grow][]", "[]"));
-        headerBanner.setBackground(Color.WHITE);
-        headerBanner.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(226, 232, 240)));
+        JPanel chipsPanel = new JPanel(new MigLayout("insets 0, gap 8", "[][]", "[]"));
+        chipsPanel.setOpaque(false);
 
-        JPanel titleBlock = new JPanel(new MigLayout("insets 0, gap 2", "[grow]", "[][]"));
-        titleBlock.setBackground(Color.WHITE);
-        JLabel lblAppTitle = new JLabel("♦ PULSE OJ — JUDGE WORKER NODE");
-        lblAppTitle.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        lblAppTitle.setForeground(new Color(15, 23, 42));
-        lblAppTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 12));
-
-        JLabel lblAppSubtitle = new JLabel("Trạm Chấm Bài Phân Tán • Cô Lập Tiến Trình Đa Ngôn Ngữ (Java / C++ / Python) • UDP Heartbeat :8889");
-        lblAppSubtitle.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblAppSubtitle.setForeground(new Color(100, 116, 139));
-        lblAppSubtitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 12));
-
-        titleBlock.add(lblAppTitle, "wrap");
-        titleBlock.add(lblAppSubtitle);
-        headerBanner.add(titleBlock, "align left");
-
-        JPanel chipsPanel = new JPanel(new MigLayout("insets 0, gap 10", "[][]", "[]"));
-        chipsPanel.setBackground(Color.WHITE);
-
-        lblWorkerIdChip.setText("■ Node: " + controller.getWorkerId());
-        lblWorkerIdChip.setOpaque(true);
-        lblWorkerIdChip.setBackground(new Color(241, 245, 249));
-        lblWorkerIdChip.setForeground(new Color(51, 65, 85));
-        lblWorkerIdChip.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(203, 213, 225), 1),
-                BorderFactory.createEmptyBorder(6, 12, 6, 12)
-        ));
-        lblWorkerIdChip.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblWorkerIdChip.setText("Node: " + controller.getWorkerId());
+        lblWorkerIdChip.setIcon(PulseIcons.server(13, PulseTheme.NEUTRAL_SOFT_FG));
+        lblWorkerIdChip.setIconTextGap(6);
+        lblWorkerIdChip.setPillStyle(PulseTheme.NEUTRAL_SOFT_BG, PulseTheme.NEUTRAL_SOFT_FG, PulseTheme.NEUTRAL_SOFT_BORDER);
+        lblWorkerIdChip.setFont(PulseTheme.FONT_BADGE);
 
         styleStatusChip(WorkerStatus.OFFLINE);
 
         chipsPanel.add(lblWorkerIdChip);
         chipsPanel.add(lblStatusChip);
-        headerBanner.add(chipsPanel, "align right");
+
+        JPanel headerBanner = PulseComponents.createHeaderBanner(
+                "PulseOJ",
+                "JUDGE WORKER",
+                PulseTheme.SUCCESS_SOFT_BG,
+                PulseTheme.SUCCESS_SOFT_FG,
+                PulseTheme.SUCCESS_SOFT_BORDER,
+                "Trạm Chấm Bài Phân Tán • Cô Lập Tiến Trình Đa Ngôn Ngữ (Java / C++ / Python) • UDP Heartbeat :8889",
+                PulseTheme.SUCCESS,
+                PulseTheme.PRIMARY,
+                chipsPanel
+        );
 
         add(headerBanner, BorderLayout.NORTH);
 
         // 2. Main Body Container
-        JPanel bodyPanel = new JPanel(new BorderLayout(10, 10));
-        bodyPanel.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        JPanel bodyPanel = new JPanel(new BorderLayout(12, 12));
+        bodyPanel.setBackground(PulseTheme.BG_CANVAS);
+        bodyPanel.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
         // 2a. Cluster Connection & Demo Controls Bar (2 balanced rows - zero clipping)
-        JPanel topBar = new JPanel(new MigLayout("insets 10 12 10 12, gap 10, fillx", "[][grow][][][][]", "[][]"));
-        topBar.setBorder(BorderFactory.createTitledBorder("Cấu Hình Kết Nối Cụm Master & Điều Khiển Kịch Bản Bảo Vệ"));
+        JPanel topBarBody = new JPanel(new MigLayout("insets 12 14 12 14, gap 10, fillx", "[][grow,fill][][][][]", "[][]"));
+        topBarBody.setOpaque(false);
 
-        topBar.add(new JLabel("Master IP:"));
-        topBar.add(txtMasterHost, "w 150!, growx");
-        topBar.add(new JLabel("Cổng RMI:"));
-        topBar.add(txtMasterPort, "w 75!");
+        PulseTheme.styleTextField(txtMasterHost, "127.0.0.1");
+        PulseTheme.styleTextField(txtMasterPort, "1099");
 
-        btnDiscover.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        topBar.add(btnDiscover);
+        JLabel lblHostTag = new JLabel("Master IP:");
+        PulseTheme.styleFieldLabel(lblHostTag);
+        JLabel lblPortTag = new JLabel("Cổng RMI:");
+        PulseTheme.styleFieldLabel(lblPortTag);
 
-        btnConnect.setBackground(new Color(37, 99, 235));
-        btnConnect.setForeground(Color.WHITE);
-        btnConnect.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        topBar.add(btnConnect, "wrap");
+        topBarBody.add(lblHostTag);
+        topBarBody.add(txtMasterHost, "growx, wmin 150");
+        topBarBody.add(lblPortTag);
+        topBarBody.add(txtMasterPort, "w 80!");
 
-        JPanel row2 = new JPanel(new MigLayout("insets 2 0 0 0, fillx", "[grow][]", "[]"));
-        chkSlowMode.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        chkSlowMode.setForeground(new Color(180, 83, 9));
+        PulseTheme.styleSecondaryButton(btnDiscover);
+        PulseTheme.setIcon(btnDiscover, PulseIcons.search(13, PulseTheme.TEXT_SECONDARY));
+        topBarBody.add(btnDiscover);
+
+        PulseTheme.stylePrimaryButton(btnConnect);
+        PulseTheme.setIcon(btnConnect, PulseIcons.play(11, Color.WHITE));
+        topBarBody.add(btnConnect, "wrap");
+
+        JPanel row2 = new JPanel(new MigLayout("insets 6 0 0 0, fillx", "[grow][]", "[]"));
+        row2.setOpaque(false);
+        row2.setBorder(PulseTheme.subtleMatteTop());
+        chkSlowMode.setOpaque(false);
+        chkSlowMode.setFont(PulseTheme.FONT_LABEL);
+        chkSlowMode.setForeground(PulseTheme.WARNING_SOFT_FG);
         chkSlowMode.setToolTipText("Nghỉ 400ms giữa mỗi test case để kịp quan sát tiến trình thực thi và thử nghiệm rút cáp/sập nguồn giữa chừng");
         row2.add(chkSlowMode, "align left");
 
-        btnCrash.setBackground(new Color(220, 38, 38));
-        btnCrash.setForeground(Color.WHITE);
-        btnCrash.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        PulseTheme.styleDangerButton(btnCrash);
+        PulseTheme.setIcon(btnCrash, PulseIcons.powerOff(13, Color.WHITE));
         btnCrash.setEnabled(false);
         row2.add(btnCrash, "align right");
-        topBar.add(row2, "span 6, growx");
+        topBarBody.add(row2, "span 6, growx");
 
-        bodyPanel.add(topBar, BorderLayout.NORTH);
+        PulseComponents.SectionCard topBarCard = new PulseComponents.SectionCard(
+                "Cấu Hình Kết Nối Cụm Master & Điều Khiển Kịch Bản Bảo Vệ",
+                PulseIcons.server(15, PulseTheme.PRIMARY),
+                topBarBody
+        );
+
+        bodyPanel.add(topBarCard, BorderLayout.NORTH);
 
         // 2b. Center Panel (Active Judging Task + Sandbox Console)
-        JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
+        JPanel centerPanel = new JPanel(new BorderLayout(12, 12));
+        centerPanel.setOpaque(false);
 
-        JPanel progressHeader = new JPanel(new MigLayout("insets 10, gap 8, fillx", "[grow][]", "[]"));
-        progressHeader.setBorder(BorderFactory.createTitledBorder("Tiến Trình Chấm Bài Hiện Tại (Live Sandbox Execution)"));
+        JButton btnClearConsole = new JButton("Xóa Nhật Ký");
+        PulseTheme.styleCompactSecondaryButton(btnClearConsole);
+        PulseTheme.setIcon(btnClearConsole, PulseIcons.close(11, PulseTheme.TEXT_SECONDARY));
+        btnClearConsole.addActionListener(e -> txtConsole.setText(""));
 
-        lblCurrentTask.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblCurrentTask.setForeground(new Color(30, 41, 59));
-        progressHeader.add(lblCurrentTask, "span 2, wrap");
+        JPanel progressBody = new JPanel(new MigLayout("insets 12 14 12 14, gap 8, fillx", "[grow]", "[]"));
+        progressBody.setOpaque(false);
+
+        lblCurrentTask.setFont(PulseTheme.FONT_BODY_BOLD);
+        lblCurrentTask.setForeground(PulseTheme.TEXT_PRIMARY);
+        progressBody.add(lblCurrentTask, "growx, wmin 0, wrap");
 
         pbTestProgress.setStringPainted(true);
         pbTestProgress.setString("Chưa có tác vụ (Idle)");
-        pbTestProgress.setPreferredSize(new Dimension(400, 26));
-        progressHeader.add(pbTestProgress, "growx");
+        pbTestProgress.setPreferredSize(new Dimension(400, 24));
+        PulseTheme.styleProgressBar(pbTestProgress, PulseTheme.PRIMARY);
+        progressBody.add(pbTestProgress, "growx");
 
-        JButton btnClearConsole = new JButton("× Xóa Nhật Ký");
-        btnClearConsole.setBackground(new Color(241, 245, 249));
-        btnClearConsole.setForeground(new Color(51, 65, 85));
-        btnClearConsole.addActionListener(e -> txtConsole.setText(""));
-        progressHeader.add(btnClearConsole, "align right");
+        PulseComponents.SectionCard progressCard = new PulseComponents.SectionCard(
+                "Tiến Trình Chấm Bài Hiện Tại (Live Sandbox Execution)",
+                PulseIcons.activity(15, PulseTheme.SUCCESS),
+                btnClearConsole,
+                progressBody
+        );
 
-        centerPanel.add(progressHeader, BorderLayout.NORTH);
+        centerPanel.add(progressCard, BorderLayout.NORTH);
 
-        // Console output area
-        txtConsole.setEditable(false);
-        txtConsole.setFont(new Font("Consolas", Font.PLAIN, 13));
-        txtConsole.setBackground(new Color(15, 23, 42));
-        txtConsole.setForeground(new Color(226, 232, 240));
+        // Sleek dark terminal console card
         JScrollPane consoleScroll = new JScrollPane(txtConsole);
-        consoleScroll.setBorder(BorderFactory.createTitledBorder("Nhật Ký Thực Thi Hộp Cát (ProcessBuilder Sandbox Console Output)"));
-        centerPanel.add(consoleScroll, BorderLayout.CENTER);
+        PulseTheme.styleDarkConsole(txtConsole, consoleScroll);
+
+        PulseComponents.RoundedPanel terminalCard = new PulseComponents.RoundedPanel(new BorderLayout());
+        terminalCard.withCardBackground(PulseTheme.BG_TERMINAL);
+        terminalCard.withCardBorderColor(new Color(30, 41, 59));
+
+        JPanel terminalHeader = new JPanel(new MigLayout("insets 9 14 9 14, gap 8, fillx", "[][][][grow]", "[]")) {
+            @Override
+            protected void paintComponent(java.awt.Graphics g) {
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                try {
+                    g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                    g2.setColor(PulseTheme.BG_TERMINAL_HEADER);
+                    int w = getWidth();
+                    int h = getHeight();
+                    g2.fill(new java.awt.geom.RoundRectangle2D.Float(1f, 1f, w - 2f, h + 10f, 11f, 11f));
+                } finally {
+                    g2.dispose();
+                }
+                super.paintComponent(g);
+            }
+        };
+        terminalHeader.setOpaque(false);
+        terminalHeader.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(51, 65, 85)));
+        terminalHeader.add(new JLabel(PulseIcons.dot(10, new Color(239, 68, 68))));
+        terminalHeader.add(new JLabel(PulseIcons.dot(10, new Color(245, 158, 11))));
+        terminalHeader.add(new JLabel(PulseIcons.dot(10, new Color(34, 197, 94))));
+        JLabel lblTerminalTitle = new JLabel(
+                "Nhật Ký Thực Thi Hộp Cát (ProcessBuilder Sandbox Console Output)",
+                PulseIcons.terminal(14, PulseTheme.TEXT_FAINT),
+                JLabel.LEFT
+        );
+        lblTerminalTitle.setIconTextGap(7);
+        lblTerminalTitle.setFont(PulseTheme.FONT_LABEL);
+        lblTerminalTitle.setForeground(new Color(203, 213, 225));
+        terminalHeader.add(lblTerminalTitle, "gapleft 6");
+
+        terminalCard.add(terminalHeader, BorderLayout.NORTH);
+        terminalCard.add(consoleScroll, BorderLayout.CENTER);
+        centerPanel.add(terminalCard, BorderLayout.CENTER);
 
         bodyPanel.add(centerPanel, BorderLayout.CENTER);
         add(bodyPanel, BorderLayout.CENTER);
@@ -209,32 +259,16 @@ public final class WorkerMainFrame extends JFrame implements WorkerUiListener {
     }
 
     private void styleStatusChip(WorkerStatus status) {
-        lblStatusChip.setOpaque(true);
-        lblStatusChip.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblStatusChip.setFont(PulseTheme.FONT_BADGE);
         if (status == WorkerStatus.IDLE) {
-            lblStatusChip.setText("● IDLE (SẴN SÀNG)");
-            lblStatusChip.setBackground(new Color(236, 253, 245));
-            lblStatusChip.setForeground(new Color(5, 150, 105));
-            lblStatusChip.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(new Color(167, 243, 208), 1),
-                    BorderFactory.createEmptyBorder(6, 12, 6, 12)
-            ));
+            lblStatusChip.setText("IDLE (SẴN SÀNG)");
+            lblStatusChip.setPillStyle(PulseTheme.SUCCESS_SOFT_BG, PulseTheme.SUCCESS_SOFT_FG, PulseTheme.SUCCESS_SOFT_BORDER, PulseTheme.SUCCESS);
         } else if (status == WorkerStatus.BUSY) {
-            lblStatusChip.setText("● BUSY (ĐANG CHẤM)");
-            lblStatusChip.setBackground(new Color(239, 246, 255));
-            lblStatusChip.setForeground(new Color(29, 78, 216));
-            lblStatusChip.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(new Color(191, 219, 254), 1),
-                    BorderFactory.createEmptyBorder(6, 12, 6, 12)
-            ));
+            lblStatusChip.setText("BUSY (ĐANG CHẤM)");
+            lblStatusChip.setPillStyle(PulseTheme.PRIMARY_SOFT_BG, PulseTheme.PRIMARY_SOFT_FG, PulseTheme.PRIMARY_SOFT_BORDER, PulseTheme.PRIMARY);
         } else {
-            lblStatusChip.setText("● OFFLINE (NGẮT KẾT NỐI)");
-            lblStatusChip.setBackground(new Color(254, 242, 242));
-            lblStatusChip.setForeground(new Color(220, 38, 38));
-            lblStatusChip.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(new Color(254, 202, 202), 1),
-                    BorderFactory.createEmptyBorder(6, 12, 6, 12)
-            ));
+            lblStatusChip.setText("OFFLINE (NGẮT KẾT NỐI)");
+            lblStatusChip.setPillStyle(PulseTheme.DANGER_SOFT_BG, PulseTheme.DANGER_SOFT_FG, PulseTheme.DANGER_SOFT_BORDER, PulseTheme.DANGER);
         }
     }
 
@@ -301,8 +335,9 @@ public final class WorkerMainFrame extends JFrame implements WorkerUiListener {
                     .whenComplete((ok, ex) -> SwingUtilities.invokeLater(() -> {
                         btnConnect.setEnabled(true);
                         if (ex == null && Boolean.TRUE.equals(ok)) {
-                            btnConnect.setText("× Ngắt Kết Nối");
-                            btnConnect.setBackground(new Color(100, 116, 139));
+                            btnConnect.setText("Ngắt Kết Nối");
+                            PulseTheme.styleMutedSolidButton(btnConnect);
+                            PulseTheme.setIcon(btnConnect, PulseIcons.close(12, Color.WHITE));
                             btnCrash.setEnabled(true);
                         } else {
                             txtMasterHost.setEnabled(true);
@@ -351,8 +386,9 @@ public final class WorkerMainFrame extends JFrame implements WorkerUiListener {
     }
 
     private void resetDisconnectedUi(String taskMessage) {
-        btnConnect.setText("► Kết Nối Cụm Master");
-        btnConnect.setBackground(new Color(37, 99, 235));
+        btnConnect.setText("Kết Nối Cụm Master");
+        PulseTheme.stylePrimaryButton(btnConnect);
+        PulseTheme.setIcon(btnConnect, PulseIcons.play(11, Color.WHITE));
         btnConnect.setEnabled(true);
         btnCrash.setEnabled(false);
         txtMasterHost.setEnabled(true);

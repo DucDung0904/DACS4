@@ -1,6 +1,9 @@
 package com.vku.pulseoj.frontend.ui.monitor;
 
 import com.vku.pulseoj.common.dto.NetworkPacketLogDTO;
+import com.vku.pulseoj.frontend.ui.theme.PulseComponents;
+import com.vku.pulseoj.frontend.ui.theme.PulseIcons;
+import com.vku.pulseoj.frontend.ui.theme.PulseTheme;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.BorderFactory;
@@ -13,6 +16,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
@@ -39,14 +43,14 @@ public class NetworkInspectorPanel extends JPanel {
     });
     private final JCheckBox chkAutoScroll = new JCheckBox("Tự cuộn dòng mới", true);
     private final JCheckBox chkPause = new JCheckBox("Tạm dừng bắt gói", false);
-    private final JLabel lblPacketCount = new JLabel("Gói tin hiển thị: 0 / 0");
+    private final PulseComponents.PillLabel lblPacketCount = new PulseComponents.PillLabel("Gói tin hiển thị: 0 / 0");
 
     private final LinkedList<NetworkPacketLogDTO> packetBuffer = new LinkedList<>();
     private volatile boolean capturePaused = false;
 
     public NetworkInspectorPanel() {
-        setLayout(new BorderLayout(5, 5));
-        setBorder(BorderFactory.createTitledBorder("Nhật Ký Gói Tin Mạng & UDP Telemetry Inspector (Nhấp đúp dòng để xem chi tiết Payload)"));
+        setLayout(new BorderLayout(0, 0));
+        setOpaque(false);
 
         // Table
         String[] cols = {"Thời Gian", "Giao Thức", "Nguồn (Src)", "Đích (Dst)", "Kích Thước (B)", "Tóm Tắt Bản Tin", "Nội Dung Payload"};
@@ -55,39 +59,33 @@ public class NetworkInspectorPanel extends JPanel {
             public boolean isCellEditable(int r, int c) { return false; }
         };
         table = new JTable(tableModel);
-        table.setRowHeight(28);
+        PulseTheme.styleTable(table, 32);
         table.getColumnModel().getColumn(0).setPreferredWidth(85);
-        table.getColumnModel().getColumn(1).setPreferredWidth(125);
+        table.getColumnModel().getColumn(0).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.CENTER, false, PulseTheme.TEXT_MUTED));
+        table.getColumnModel().getColumn(1).setPreferredWidth(135);
         table.getColumnModel().getColumn(2).setPreferredWidth(130);
         table.getColumnModel().getColumn(3).setPreferredWidth(130);
         table.getColumnModel().getColumn(4).setPreferredWidth(105);
+        table.getColumnModel().getColumn(4).setCellRenderer(
+                PulseComponents.createAlignedCellRenderer(SwingConstants.RIGHT, false, PulseTheme.TEXT_SECONDARY));
         table.getColumnModel().getColumn(5).setPreferredWidth(190);
         table.getColumnModel().getColumn(6).setPreferredWidth(280);
 
-        // Pastel Badge Cell Renderer for Protocol column (index 1)
-        table.getColumnModel().getColumn(1).setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-                Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                if (value != null && !isSelected) {
-                    String proto = value.toString();
-                    if (proto.contains("DISCOVERY")) {
-                        c.setBackground(new Color(237, 235, 254)); // Soft purple
-                        c.setForeground(new Color(85, 33, 181));
-                    } else if (proto.contains("HEARTBEAT")) {
-                        c.setBackground(new Color(222, 247, 236)); // Soft emerald
-                        c.setForeground(new Color(3, 84, 63));
-                    } else {
-                        c.setBackground(new Color(225, 239, 254)); // Soft blue
-                        c.setForeground(new Color(30, 66, 159));
-                    }
-                    c.setFont(c.getFont().deriveFont(Font.BOLD, 11f));
-                } else {
-                    c.setFont(table.getFont());
-                }
-                return c;
+        // Rounded Pill Badge Cell Renderer for Protocol column (index 1)
+        table.getColumnModel().getColumn(1).setCellRenderer(new PulseComponents.BadgeCellRenderer(value -> {
+            if (value == null) return null;
+            String proto = value.toString();
+            if (proto.contains("DISCOVERY")) {
+                return new PulseComponents.BadgeCellRenderer.BadgeSpec(
+                        proto, PulseTheme.PURPLE_SOFT_BG, PulseTheme.PURPLE_SOFT_FG, PulseTheme.PURPLE_SOFT_BORDER);
+            } else if (proto.contains("HEARTBEAT")) {
+                return new PulseComponents.BadgeCellRenderer.BadgeSpec(
+                        proto, PulseTheme.SUCCESS_SOFT_BG, PulseTheme.SUCCESS_SOFT_FG, PulseTheme.SUCCESS_SOFT_BORDER);
             }
-        });
+            return new PulseComponents.BadgeCellRenderer.BadgeSpec(
+                    proto, PulseTheme.PRIMARY_SOFT_BG, PulseTheme.PRIMARY_SOFT_FG, PulseTheme.PRIMARY_SOFT_BORDER);
+        }, SwingConstants.CENTER));
 
         // Double-click row to inspect packet details
         table.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -103,35 +101,51 @@ public class NetworkInspectorPanel extends JPanel {
         });
 
         // Toolbar
-        JPanel toolbar = new JPanel(new MigLayout("insets 4 8 4 8, gap 12, fillx", "[][][][][][grow][]", "[]"));
-        toolbar.setBackground(new Color(248, 250, 252));
+        JPanel toolbar = new JPanel(new MigLayout("insets 8 14 8 14, gap 12, fillx", "[][][][][][grow][]", "[]"));
+        toolbar.setBackground(PulseTheme.BG_SUBTLE);
+        toolbar.setBorder(PulseTheme.subtleMatteBottom());
 
-        lblPacketCount.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        lblPacketCount.setForeground(new Color(30, 41, 59));
+        lblPacketCount.setPillStyle(PulseTheme.BG_SURFACE, PulseTheme.TEXT_SECONDARY, PulseTheme.BORDER_LIGHT);
+        lblPacketCount.setCompactPadding();
         toolbar.add(lblPacketCount);
 
-        toolbar.add(new JLabel("Lọc giao thức:"));
+        JLabel lblFilter = new JLabel("Lọc giao thức:");
+        PulseTheme.styleFieldLabel(lblFilter);
+        toolbar.add(lblFilter);
+        PulseTheme.styleComboBox(cbProtocolFilter);
         cbProtocolFilter.addActionListener(e -> rebuildFilteredTable());
         toolbar.add(cbProtocolFilter);
 
+        chkAutoScroll.setOpaque(false);
+        chkPause.setOpaque(false);
         toolbar.add(chkAutoScroll);
         chkPause.addItemListener(e -> capturePaused = chkPause.isSelected());
         toolbar.add(chkPause);
 
-        JButton btnClear = new JButton("× Xóa Nhật Ký");
-        btnClear.setBackground(new Color(241, 245, 249));
-        btnClear.setForeground(new Color(51, 65, 85));
+        JButton btnClear = new JButton("Xóa Nhật Ký");
+        PulseTheme.styleCompactSecondaryButton(btnClear);
+        PulseTheme.setIcon(btnClear, PulseIcons.close(11, PulseTheme.TEXT_SECONDARY));
         btnClear.addActionListener(e -> {
             tableModel.setRowCount(0);
             packetBuffer.clear();
             lblPacketCount.setText("Gói tin hiển thị: 0 / 0");
         });
         toolbar.add(btnClear, "skip 1, align right");
-        add(toolbar, BorderLayout.NORTH);
 
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setBorder(BorderFactory.createLineBorder(new Color(226, 232, 240), 1));
-        add(scrollPane, BorderLayout.CENTER);
+        PulseTheme.styleBorderlessScrollPane(scrollPane);
+
+        JPanel inner = new JPanel(new BorderLayout(0, 0));
+        inner.setOpaque(false);
+        inner.add(toolbar, BorderLayout.NORTH);
+        inner.add(scrollPane, BorderLayout.CENTER);
+
+        PulseComponents.SectionCard card = new PulseComponents.SectionCard(
+                "Nhật Ký Gói Tin Mạng & UDP Telemetry Inspector (Nhấp đúp dòng để xem chi tiết Payload)",
+                PulseIcons.terminal(15, PulseTheme.PRIMARY),
+                inner
+        );
+        add(card, BorderLayout.CENTER);
     }
 
     private boolean matchesFilter(NetworkPacketLogDTO pkt) {
@@ -175,43 +189,83 @@ public class NetworkInspectorPanel extends JPanel {
         JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this),
                 "Chi Tiết Gói Tin Mạng [" + proto + "] lúc " + time,
                 JDialog.ModalityType.MODELESS);
-        dialog.setSize(560, 360);
+        dialog.setSize(600, 390);
         dialog.setLocationRelativeTo(this);
-        dialog.setLayout(new BorderLayout(10, 10));
+        dialog.setLayout(new BorderLayout(0, 0));
+        dialog.getContentPane().setBackground(PulseTheme.BG_CANVAS);
 
-        JPanel metaPanel = new JPanel(new MigLayout("insets 10, gap 8", "[][grow][][grow]", "[]"));
-        metaPanel.setBorder(BorderFactory.createTitledBorder("Siêu Dữ Liệu Gói Tin (Packet Header)"));
-        metaPanel.add(new JLabel("Thời điểm:"));
-        metaPanel.add(new JLabel(time));
-        metaPanel.add(new JLabel("Giao thức:"));
-        metaPanel.add(new JLabel(proto), "wrap");
-        metaPanel.add(new JLabel("Địa chỉ Nguồn:"));
-        metaPanel.add(new JLabel(src));
-        metaPanel.add(new JLabel("Địa chỉ Đích:"));
-        metaPanel.add(new JLabel(dst), "wrap");
-        metaPanel.add(new JLabel("Kích thước:"));
-        metaPanel.add(new JLabel(bytes + " bytes"));
-        metaPanel.add(new JLabel("Tóm tắt:"));
-        metaPanel.add(new JLabel(summary), "wrap");
+        JPanel body = new JPanel(new BorderLayout(10, 10));
+        body.setBackground(PulseTheme.BG_CANVAS);
+        body.setBorder(BorderFactory.createEmptyBorder(14, 16, 12, 16));
+
+        JPanel metaGrid = new JPanel(new MigLayout("insets 10 14 10 14, gap 10", "[right][grow,fill][right][grow,fill]", "[]"));
+        metaGrid.setOpaque(false);
+        metaGrid.add(styledMetaKey("Thời điểm:"));
+        metaGrid.add(styledMetaVal(time));
+        metaGrid.add(styledMetaKey("Giao thức:"));
+        PulseComponents.PillLabel protoPill = new PulseComponents.PillLabel(proto);
+        protoPill.setPillStyle(PulseTheme.PRIMARY_SOFT_BG, PulseTheme.PRIMARY_SOFT_FG, PulseTheme.PRIMARY_SOFT_BORDER);
+        protoPill.setCompactPadding();
+        metaGrid.add(protoPill, "growx 0, align left, wrap");
+        metaGrid.add(styledMetaKey("Địa chỉ Nguồn:"));
+        metaGrid.add(styledMetaVal(src));
+        metaGrid.add(styledMetaKey("Địa chỉ Đích:"));
+        metaGrid.add(styledMetaVal(dst), "wrap");
+        metaGrid.add(styledMetaKey("Kích thước:"));
+        metaGrid.add(styledMetaVal(bytes + " bytes"));
+        metaGrid.add(styledMetaKey("Tóm tắt:"));
+        metaGrid.add(styledMetaVal(summary), "wrap");
+
+        PulseComponents.SectionCard metaCard = new PulseComponents.SectionCard(
+                "Siêu Dữ Liệu Gói Tin (Packet Header)",
+                PulseIcons.activity(14, PulseTheme.PRIMARY),
+                metaGrid
+        );
 
         JTextArea txtPayload = new JTextArea(payload);
         txtPayload.setEditable(false);
         txtPayload.setLineWrap(true);
         txtPayload.setWrapStyleWord(true);
-        txtPayload.setFont(new Font("Consolas", Font.PLAIN, 13));
+        txtPayload.setFont(PulseTheme.FONT_MONO);
+        txtPayload.setBackground(PulseTheme.BG_SUBTLE);
+        txtPayload.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
         JScrollPane scroll = new JScrollPane(txtPayload);
-        scroll.setBorder(BorderFactory.createTitledBorder("Nội Dung Payload Chi Tiết"));
+        PulseTheme.styleBorderlessScrollPane(scroll);
+        scroll.getViewport().setBackground(PulseTheme.BG_SUBTLE);
+        PulseComponents.SectionCard payloadCard = new PulseComponents.SectionCard(
+                "Nội Dung Payload Chi Tiết",
+                PulseIcons.terminal(14, PulseTheme.INDIGO),
+                scroll
+        );
 
-        dialog.add(metaPanel, BorderLayout.NORTH);
-        dialog.add(scroll, BorderLayout.CENTER);
+        body.add(metaCard, BorderLayout.NORTH);
+        body.add(payloadCard, BorderLayout.CENTER);
+        dialog.add(body, BorderLayout.CENTER);
 
         JButton btnClose = new JButton("Đóng");
+        PulseTheme.styleSecondaryButton(btnClose);
         btnClose.addActionListener(e -> dialog.dispose());
-        JPanel south = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JPanel south = new JPanel(new MigLayout("insets 10 16 12 16, fillx", "push[]", "[]"));
+        south.setBackground(PulseTheme.BG_SUBTLE);
+        south.setBorder(PulseTheme.subtleMatteTop());
         south.add(btnClose);
         dialog.add(south, BorderLayout.SOUTH);
 
         dialog.setVisible(true);
+    }
+
+    private static JLabel styledMetaKey(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(PulseTheme.FONT_LABEL);
+        l.setForeground(PulseTheme.TEXT_MUTED);
+        return l;
+    }
+
+    private static JLabel styledMetaVal(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(PulseTheme.FONT_BODY_BOLD);
+        l.setForeground(PulseTheme.TEXT_PRIMARY);
+        return l;
     }
 
     public void logPacket(NetworkPacketLogDTO pkt) {

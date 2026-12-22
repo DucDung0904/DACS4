@@ -7,6 +7,9 @@ import com.vku.pulseoj.common.dto.ContestantDTO;
 import com.vku.pulseoj.common.dto.JudgeResultDTO;
 import com.vku.pulseoj.common.dto.SubmissionDTO;
 import com.vku.pulseoj.frontend.ui.monitor.ClusterMonitorPanel;
+import com.vku.pulseoj.frontend.ui.theme.PulseComponents;
+import com.vku.pulseoj.frontend.ui.theme.PulseIcons;
+import com.vku.pulseoj.frontend.ui.theme.PulseTheme;
 import net.miginfocom.swing.MigLayout;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,16 +62,16 @@ public class MasterMainFrame extends JFrame implements MasterUiListener {
     private final ClusterMonitorPanel clusterMonitorPanel;
 
     private final JButton btnAnnounce = new JButton("Thông Báo Phòng Thi");
-    private final JLabel lblServerStatus = new JLabel("Status: Initializing...");
-    private final JLabel lblDbStatus = new JLabel("DB: Checking...");
+    private final PulseComponents.PillLabel lblServerStatus = new PulseComponents.PillLabel("Status: Initializing...");
+    private final PulseComponents.PillLabel lblDbStatus = new PulseComponents.PillLabel("DB: Checking...");
     private final JLabel lblRecentEvent = new JLabel("System Ready.");
 
-    private final JLabel lblContestTimer = new JLabel("⏱ Kỳ thi: Mở tự do");
+    private final PulseComponents.PillLabel lblContestTimer = new PulseComponents.PillLabel("Kỳ thi: Mở tự do");
     private final JLabel lblContestTitleInfo = new JLabel("");
-    private final JButton btnContestSettings = new JButton("⏱ Cài Đặt Giờ Thi");
+    private final JButton btnContestSettings = new JButton("Cài Đặt Giờ Thi");
     private final JButton btnExtend15Min = new JButton("+15 Phút");
-    private final JButton btnEndContest = new JButton("■ Kết Thúc Ngay");
-    private final JButton btnSyncClients = new JButton("↻ Đồng Bộ Đề Xuống Client");
+    private final JButton btnEndContest = new JButton("Kết Thúc Ngay");
+    private final JButton btnSyncClients = new JButton("Đồng Bộ Đề Xuống Client");
     private final Timer contestTimer;
     private volatile ContestStateDTO currentContestState;
     private volatile String lastContestStatus;
@@ -100,86 +103,80 @@ public class MasterMainFrame extends JFrame implements MasterUiListener {
 
         // Main Tabbed Interface
         JTabbedPane tabbedPane = new JTabbedPane();
-        tabbedPane.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        tabbedPane.addTab("Thí sinh (Neon DB)", contestantPanel);
-        tabbedPane.addTab("Đề bài & Test Cases", problemPanel);
-        tabbedPane.addTab("Hàng đợi Chấm bài (Live Queue)", queuePanel);
-        tabbedPane.addTab("Giám sát Cụm & UDP", clusterMonitorPanel);
-
-        // Top Header Banner (Modern & Bright)
-        JPanel headerBanner = new JPanel(new MigLayout("insets 12 18 12 18, fillx", "[grow][]", "[]"));
-        headerBanner.setBackground(Color.WHITE);
-        headerBanner.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(226, 232, 240)));
-
-        JPanel titleBlock = new JPanel(new MigLayout("insets 0, gap 2", "[grow]", "[][]"));
-        titleBlock.setBackground(Color.WHITE);
-        JLabel lblAppTitle = new JLabel("♦ PULSE OJ — MASTER SERVER");
-        lblAppTitle.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        lblAppTitle.setForeground(new Color(15, 23, 42)); // Deep Slate
-        lblAppTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 12));
-
-        JLabel lblAppSubtitle = new JLabel("Bảng Điều Khiển Giáo Viên • Neon Cloud Database • Hệ Thống Chấm Phân Tán");
-        lblAppSubtitle.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblAppSubtitle.setForeground(new Color(100, 116, 139)); // Slate-500
-        lblAppSubtitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 12));
-
-        titleBlock.add(lblAppTitle, "wrap");
-        titleBlock.add(lblAppSubtitle);
-        headerBanner.add(titleBlock, "align left");
+        PulseTheme.styleMainTabbedPane(tabbedPane);
+        tabbedPane.addTab("Thí sinh (Neon DB)", PulseIcons.users(15, PulseTheme.PRIMARY), contestantPanel);
+        tabbedPane.addTab("Đề bài & Test Cases", PulseIcons.code(15, PulseTheme.INDIGO), problemPanel);
+        tabbedPane.addTab("Hàng đợi Chấm bài (Live Queue)", PulseIcons.list(15, PulseTheme.SUCCESS), queuePanel);
+        tabbedPane.addTab("Giám sát Cụm & UDP", PulseIcons.activity(15, PulseTheme.PURPLE), clusterMonitorPanel);
 
         // Status Chips Block
-        JPanel chipsPanel = new JPanel(new MigLayout("insets 0, gap 10", "[][][]", "[]"));
-        chipsPanel.setBackground(Color.WHITE);
+        JPanel chipsPanel = new JPanel(new MigLayout("insets 0, gap 8", "[][][]", "[]"));
+        chipsPanel.setOpaque(false);
 
-        btnAnnounce.setBackground(new Color(37, 99, 235));
-        btnAnnounce.setForeground(Color.WHITE);
-        btnAnnounce.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        PulseTheme.stylePrimaryButton(btnAnnounce);
+        PulseTheme.setIcon(btnAnnounce, PulseIcons.broadcast(14, Color.WHITE));
         btnAnnounce.addActionListener(e -> broadcastAnnouncementAction());
 
-        lblServerStatus.setOpaque(true);
-        lblServerStatus.setBackground(new Color(241, 245, 249));
-        lblServerStatus.setForeground(new Color(51, 65, 85));
-        lblServerStatus.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(203, 213, 225), 1),
-                BorderFactory.createEmptyBorder(6, 12, 6, 12)
-        ));
-        lblServerStatus.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblServerStatus.setPillStyle(
+                PulseTheme.NEUTRAL_SOFT_BG,
+                PulseTheme.NEUTRAL_SOFT_FG,
+                PulseTheme.NEUTRAL_SOFT_BORDER,
+                PulseTheme.TEXT_MUTED
+        );
+        lblServerStatus.setFont(PulseTheme.FONT_BADGE);
 
-        lblDbStatus.setOpaque(true);
-        lblDbStatus.setBackground(new Color(254, 243, 199));
-        lblDbStatus.setForeground(new Color(146, 64, 14));
-        lblDbStatus.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(253, 230, 138), 1),
-                BorderFactory.createEmptyBorder(6, 12, 6, 12)
-        ));
-        lblDbStatus.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblDbStatus.setPillStyle(
+                PulseTheme.WARNING_SOFT_BG,
+                PulseTheme.WARNING_SOFT_FG,
+                PulseTheme.WARNING_SOFT_BORDER,
+                PulseTheme.WARNING
+        );
+        lblDbStatus.setFont(PulseTheme.FONT_BADGE);
 
         chipsPanel.add(btnAnnounce);
         chipsPanel.add(lblServerStatus);
         chipsPanel.add(lblDbStatus);
-        headerBanner.add(chipsPanel, "align right");
+
+        // Top Header Banner (Modern & Bright)
+        JPanel headerBanner = PulseComponents.createHeaderBanner(
+                "PulseOJ",
+                "MASTER SERVER",
+                PulseTheme.INDIGO_SOFT_BG,
+                PulseTheme.INDIGO_SOFT_FG,
+                PulseTheme.INDIGO_SOFT_BORDER,
+                "Bảng Điều Khiển Giáo Viên • Neon Cloud Database • Hệ Thống Chấm Phân Tán",
+                PulseTheme.INDIGO,
+                PulseTheme.PRIMARY,
+                chipsPanel
+        );
 
         // Contest Time Control Strip (bright FlatLightLaf style, fits cleanly at >= 950px)
-        JPanel contestControlStrip = new JPanel(new MigLayout("insets 8 18 8 18, fillx, gap 8", "[grow,fill][]", "[]"));
-        contestControlStrip.setBackground(new Color(248, 250, 252));
-        contestControlStrip.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(226, 232, 240)));
+        JPanel contestControlStrip = new JPanel(new MigLayout("insets 9 20 9 20, fillx, gap 10", "[grow,fill][]", "[]"));
+        contestControlStrip.setBackground(PulseTheme.BG_SUBTLE);
+        contestControlStrip.setBorder(PulseTheme.subtleMatteBottom());
 
         JPanel contestInfoPanel = new JPanel(new MigLayout("insets 0, gap 10, fillx", "[][grow,min:0]", "[]"));
         contestInfoPanel.setOpaque(false);
-        lblContestTimer.setOpaque(true);
-        lblContestTimer.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        lblContestTitleInfo.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblContestTitleInfo.setForeground(new Color(71, 85, 105));
+        lblContestTimer.setFont(PulseTheme.FONT_LABEL);
+        lblContestTitleInfo.setFont(PulseTheme.FONT_SUBTITLE);
+        lblContestTitleInfo.setForeground(PulseTheme.TEXT_SECONDARY);
         contestInfoPanel.add(lblContestTimer);
-        contestInfoPanel.add(lblContestTitleInfo, "minwidth 0, growx");
+        contestInfoPanel.add(lblContestTitleInfo, "wmin 0, growx");
 
-        JPanel contestActionsPanel = new JPanel(new MigLayout("insets 0, gap 6", "[][][][]", "[]"));
+        JPanel contestActionsPanel = new JPanel(new MigLayout("insets 0, gap 8", "[][][][]", "[]"));
         contestActionsPanel.setOpaque(false);
 
-        styleControlButton(btnContestSettings, new Color(79, 70, 229), Color.WHITE);
-        styleControlButton(btnExtend15Min, new Color(5, 150, 105), Color.WHITE);
-        styleControlButton(btnEndContest, new Color(220, 38, 38), Color.WHITE);
-        styleControlButton(btnSyncClients, new Color(241, 245, 249), new Color(15, 23, 42));
+        PulseTheme.styleIndigoButton(btnContestSettings);
+        PulseTheme.setIcon(btnContestSettings, PulseIcons.clock(14, Color.WHITE));
+
+        PulseTheme.styleSoftButton(btnExtend15Min, PulseTheme.SUCCESS_SOFT_BG, PulseTheme.SUCCESS_SOFT_FG, PulseTheme.SUCCESS_SOFT_BORDER);
+        PulseTheme.setIcon(btnExtend15Min, PulseIcons.plus(13, PulseTheme.SUCCESS_SOFT_FG));
+
+        PulseTheme.styleSoftButton(btnEndContest, PulseTheme.DANGER_SOFT_BG, PulseTheme.DANGER_SOFT_FG, PulseTheme.DANGER_SOFT_BORDER);
+        PulseTheme.setIcon(btnEndContest, PulseIcons.stop(12, PulseTheme.DANGER_SOFT_FG));
+
+        PulseTheme.styleSecondaryButton(btnSyncClients);
+        PulseTheme.setIcon(btnSyncClients, PulseIcons.refresh(13, PulseTheme.TEXT_SECONDARY));
 
         btnContestSettings.addActionListener(e -> openContestSettingsDialog());
         btnExtend15Min.addActionListener(e -> extendContestAction());
@@ -191,7 +188,7 @@ public class MasterMainFrame extends JFrame implements MasterUiListener {
         contestActionsPanel.add(btnEndContest);
         contestActionsPanel.add(btnSyncClients);
 
-        contestControlStrip.add(contestInfoPanel, "growx, minwidth 0");
+        contestControlStrip.add(contestInfoPanel, "growx, wmin 0");
         contestControlStrip.add(contestActionsPanel, "align right");
 
         JPanel topContainer = new JPanel(new BorderLayout());
@@ -199,21 +196,23 @@ public class MasterMainFrame extends JFrame implements MasterUiListener {
         topContainer.add(contestControlStrip, BorderLayout.SOUTH);
 
         setLayout(new BorderLayout());
+        getContentPane().setBackground(PulseTheme.BG_CANVAS);
         add(topContainer, BorderLayout.NORTH);
         add(tabbedPane, BorderLayout.CENTER);
 
         // Status Bar (South)
-        JPanel statusBar = new JPanel(new MigLayout("insets 6 16 6 16, fillx", "[][grow]", "[]"));
-        statusBar.setBackground(new Color(248, 250, 252));
-        statusBar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(226, 232, 240)));
+        JPanel statusBar = new JPanel(new MigLayout("insets 7 20 7 20, fillx, gap 8", "[][grow]", "[]"));
+        statusBar.setBackground(PulseTheme.BG_SURFACE);
+        statusBar.setBorder(PulseTheme.subtleMatteTop());
 
-        JLabel lblSystemTag = new JLabel("● TRẠNG THÁI HỆ THỐNG:");
-        lblSystemTag.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        lblSystemTag.setForeground(new Color(100, 116, 139));
+        JLabel lblSystemTag = new JLabel("TRẠNG THÁI HỆ THỐNG:", PulseIcons.dot(10, PulseTheme.SUCCESS), JLabel.LEFT);
+        lblSystemTag.setIconTextGap(6);
+        lblSystemTag.setFont(new Font(PulseTheme.UI_FONT_FAMILY, Font.BOLD, 11));
+        lblSystemTag.setForeground(PulseTheme.TEXT_MUTED);
         statusBar.add(lblSystemTag);
 
-        lblRecentEvent.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblRecentEvent.setForeground(new Color(30, 41, 59));
+        lblRecentEvent.setFont(PulseTheme.FONT_SUBTITLE);
+        lblRecentEvent.setForeground(PulseTheme.TEXT_PRIMARY);
         statusBar.add(lblRecentEvent, "align left");
 
         add(statusBar, BorderLayout.SOUTH);
@@ -239,48 +238,52 @@ public class MasterMainFrame extends JFrame implements MasterUiListener {
                 boolean dbConnected = !mockMode && controller.testDbConnection();
 
                 SwingUtilities.invokeLater(() -> {
-                    lblServerStatus.setText(String.format("● Master RMI: %s:%d | UDP: 8888/8889",
+                    lblServerStatus.setText(String.format("Master RMI: %s:%d | UDP: 8888/8889",
                             controller.getServerIp(), controller.getRmiPort()));
-                    lblServerStatus.setBackground(new Color(236, 253, 245));
-                    lblServerStatus.setForeground(new Color(5, 150, 105));
-                    lblServerStatus.setBorder(BorderFactory.createCompoundBorder(
-                            BorderFactory.createLineBorder(new Color(167, 243, 208), 1),
-                            BorderFactory.createEmptyBorder(6, 12, 6, 12)
-                    ));
+                    lblServerStatus.setPillStyle(
+                            PulseTheme.SUCCESS_SOFT_BG,
+                            PulseTheme.SUCCESS_SOFT_FG,
+                            PulseTheme.SUCCESS_SOFT_BORDER,
+                            PulseTheme.SUCCESS
+                    );
 
                     if (mockMode) {
-                        lblDbStatus.setText("[!] Neon DB: MOCK MODE");
-                        lblDbStatus.setBackground(new Color(254, 243, 199));
-                        lblDbStatus.setForeground(new Color(180, 83, 9));
-                        lblDbStatus.setBorder(BorderFactory.createCompoundBorder(
-                                BorderFactory.createLineBorder(new Color(253, 230, 138), 1),
-                                BorderFactory.createEmptyBorder(6, 12, 6, 12)
-                        ));
+                        lblDbStatus.setText("Neon DB: MOCK MODE");
+                        lblDbStatus.setPillStyle(
+                                PulseTheme.WARNING_SOFT_BG,
+                                PulseTheme.WARNING_SOFT_FG,
+                                PulseTheme.WARNING_SOFT_BORDER,
+                                PulseTheme.WARNING
+                        );
                     } else if (dbConnected) {
-                        lblDbStatus.setText("● Neon DB: CONNECTED SSL");
-                        lblDbStatus.setBackground(new Color(239, 246, 255));
-                        lblDbStatus.setForeground(new Color(29, 78, 216));
-                        lblDbStatus.setBorder(BorderFactory.createCompoundBorder(
-                                BorderFactory.createLineBorder(new Color(191, 219, 254), 1),
-                                BorderFactory.createEmptyBorder(6, 12, 6, 12)
-                        ));
+                        lblDbStatus.setText("Neon DB: CONNECTED SSL");
+                        lblDbStatus.setPillStyle(
+                                PulseTheme.PRIMARY_SOFT_BG,
+                                PulseTheme.PRIMARY_SOFT_FG,
+                                PulseTheme.PRIMARY_SOFT_BORDER,
+                                PulseTheme.PRIMARY
+                        );
                     } else {
-                        lblDbStatus.setText("× Neon DB: DISCONNECTED");
-                        lblDbStatus.setBackground(new Color(254, 242, 242));
-                        lblDbStatus.setForeground(new Color(220, 38, 38));
-                        lblDbStatus.setBorder(BorderFactory.createCompoundBorder(
-                                BorderFactory.createLineBorder(new Color(254, 202, 202), 1),
-                                BorderFactory.createEmptyBorder(6, 12, 6, 12)
-                        ));
+                        lblDbStatus.setText("Neon DB: DISCONNECTED");
+                        lblDbStatus.setPillStyle(
+                                PulseTheme.DANGER_SOFT_BG,
+                                PulseTheme.DANGER_SOFT_FG,
+                                PulseTheme.DANGER_SOFT_BORDER,
+                                PulseTheme.DANGER
+                        );
                         queuePanel.appendDispatcherLog("CẢNH BÁO: Không thể kết nối tới Neon PostgreSQL.", true);
                     }
                 });
             } catch (Exception e) {
                 logger.error("Failed to start Master Server: {}", e.getMessage(), e);
                 SwingUtilities.invokeLater(() -> {
-                    lblServerStatus.setText("× Server Start Failed: " + e.getMessage());
-                    lblServerStatus.setBackground(new Color(254, 242, 242));
-                    lblServerStatus.setForeground(new Color(220, 38, 38));
+                    lblServerStatus.setText("Server Start Failed: " + e.getMessage());
+                    lblServerStatus.setPillStyle(
+                            PulseTheme.DANGER_SOFT_BG,
+                            PulseTheme.DANGER_SOFT_FG,
+                            PulseTheme.DANGER_SOFT_BORDER,
+                            PulseTheme.DANGER
+                    );
                     queuePanel.appendDispatcherLog("LỖI KHỞI ĐỘNG MASTER: " + e.getMessage(), true);
                     JOptionPane.showMessageDialog(this,
                             "Failed to start Master Server: " + e.getMessage(),
@@ -362,21 +365,12 @@ public class MasterMainFrame extends JFrame implements MasterUiListener {
         });
     }
 
-    private static void styleControlButton(JButton button, Color bg, Color fg) {
-        button.setBackground(bg);
-        button.setForeground(fg);
-        button.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        button.setMargin(new Insets(5, 10, 5, 10));
-    }
-
     private void applyTimerChipStyle(String text, Color bg, Color fg, Color borderColor) {
-        lblContestTimer.setText(text);
-        lblContestTimer.setBackground(bg);
-        lblContestTimer.setForeground(fg);
-        lblContestTimer.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(borderColor, 1),
-                BorderFactory.createEmptyBorder(5, 10, 5, 10)
-        ));
+        String cleanText = text.replace("⏱ ", "").replace("⏳ ", "").replace("■ ", "");
+        lblContestTimer.setText(cleanText);
+        lblContestTimer.setIcon(PulseIcons.clock(13, fg));
+        lblContestTimer.setIconTextGap(6);
+        lblContestTimer.setPillStyle(bg, fg, borderColor);
     }
 
     private void onContestTimerTick() {
@@ -612,12 +606,17 @@ public class MasterMainFrame extends JFrame implements MasterUiListener {
         long now = System.currentTimeMillis();
 
         JDialog dialog = new JDialog(this, "Cài Đặt Giờ Thi & Khóa Nộp Bài", JDialog.ModalityType.APPLICATION_MODAL);
-        dialog.setLayout(new MigLayout("insets 16, gap 10", "[right][grow,fill]", "[]"));
+        dialog.getContentPane().setBackground(PulseTheme.BG_CANVAS);
+        dialog.setLayout(new BorderLayout(0, 0));
+
+        JPanel formPanel = new JPanel(new MigLayout("insets 18 20 14 20, gap 12 10", "[right][grow,fill]", "[]"));
+        formPanel.setBackground(PulseTheme.BG_SURFACE);
 
         String initialTitle = (snapshot != null && snapshot.getContestTitle() != null && !snapshot.getContestTitle().isBlank())
                 ? snapshot.getContestTitle()
                 : "Kỳ Thi Lập Trình PulseOJ";
         JTextField txtTitle = new JTextField(initialTitle, 28);
+        PulseTheme.styleTextField(txtTitle, "Nhập tên kỳ thi...");
 
         boolean scheduledInFuture = snapshot != null
                 && "NOT_STARTED".equals(snapshot.getStatus())
@@ -678,33 +677,54 @@ public class MasterMainFrame extends JFrame implements MasterUiListener {
         );
 
         JPanel startPanel = new JPanel(new MigLayout("insets 0, gap 6", "[][grow,fill]", "[][]"));
+        startPanel.setOpaque(false);
+        rbStartNow.setOpaque(false);
+        rbStartScheduled.setOpaque(false);
+        PulseTheme.styleTextField(txtStartTime, "yyyy-MM-dd HH:mm");
         startPanel.add(rbStartNow, "span 2, wrap");
         startPanel.add(rbStartScheduled);
         startPanel.add(txtStartTime);
 
         JPanel endPanel = new JPanel(new MigLayout("insets 0, gap 6", "[][grow,fill]", "[][][]"));
+        endPanel.setOpaque(false);
+        rbDuration.setOpaque(false);
+        rbEndExact.setOpaque(false);
+        rbUnlimited.setOpaque(false);
+        PulseTheme.styleTextField(txtDurationMinutes, "90");
+        PulseTheme.styleTextField(txtEndTime, "yyyy-MM-dd HH:mm");
         endPanel.add(rbDuration);
         endPanel.add(txtDurationMinutes, "wrap");
         endPanel.add(rbEndExact);
         endPanel.add(txtEndTime, "wrap");
         endPanel.add(rbUnlimited, "span 2");
 
-        dialog.add(new JLabel("Tên Kỳ Thi:"));
-        dialog.add(txtTitle, "wrap");
-        dialog.add(new JLabel("Thời Điểm Bắt Đầu:"), "top");
-        dialog.add(startPanel, "wrap");
-        dialog.add(new JLabel("Thời Gian Kết Thúc:"), "top");
-        dialog.add(endPanel, "wrap");
-        dialog.add(new JLabel("Trạng Thái Nộp Bài:"));
-        dialog.add(chkLocked, "wrap");
+        chkLocked.setOpaque(false);
+
+        JLabel lblTitleField = new JLabel("Tên Kỳ Thi:");
+        PulseTheme.styleFieldLabel(lblTitleField);
+        JLabel lblStartField = new JLabel("Thời Điểm Bắt Đầu:");
+        PulseTheme.styleFieldLabel(lblStartField);
+        JLabel lblEndField = new JLabel("Thời Gian Kết Thúc:");
+        PulseTheme.styleFieldLabel(lblEndField);
+        JLabel lblLockField = new JLabel("Trạng Thái Nộp Bài:");
+        PulseTheme.styleFieldLabel(lblLockField);
+
+        formPanel.add(lblTitleField);
+        formPanel.add(txtTitle, "wrap");
+        formPanel.add(lblStartField, "top");
+        formPanel.add(startPanel, "wrap");
+        formPanel.add(lblEndField, "top");
+        formPanel.add(endPanel, "wrap");
+        formPanel.add(lblLockField);
+        formPanel.add(chkLocked, "wrap");
 
         JButton btnCancel = new JButton("Hủy");
+        PulseTheme.styleSecondaryButton(btnCancel);
         btnCancel.addActionListener(e -> dialog.dispose());
 
         JButton btnSave = new JButton("Áp Dụng & Đồng Bộ");
-        btnSave.setBackground(new Color(79, 70, 229));
-        btnSave.setForeground(Color.WHITE);
-        btnSave.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        PulseTheme.styleIndigoButton(btnSave);
+        PulseTheme.setIcon(btnSave, PulseIcons.check(14, Color.WHITE));
 
         btnSave.addActionListener(e -> {
             String title = txtTitle.getText().trim();
@@ -785,10 +805,13 @@ public class MasterMainFrame extends JFrame implements MasterUiListener {
                     }));
         });
 
-        JPanel btnPanel = new JPanel(new MigLayout("insets 6 0 0 0, gap 8", "[][]", "[]"));
+        JPanel btnPanel = new JPanel(new MigLayout("insets 10 20 12 20, gap 8, fillx", "push[][]", "[]"));
+        btnPanel.setBackground(PulseTheme.BG_SUBTLE);
+        btnPanel.setBorder(PulseTheme.subtleMatteTop());
         btnPanel.add(btnCancel);
         btnPanel.add(btnSave);
-        dialog.add(btnPanel, "span 2, align right");
+        dialog.add(formPanel, BorderLayout.CENTER);
+        dialog.add(btnPanel, BorderLayout.SOUTH);
 
         dialog.pack();
         dialog.setLocationRelativeTo(this);

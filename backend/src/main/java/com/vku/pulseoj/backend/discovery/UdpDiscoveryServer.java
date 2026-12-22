@@ -118,7 +118,8 @@ public class UdpDiscoveryServer implements Runnable {
                     continue;
                 }
 
-                String message = new String(packet.getData(), packet.getOffset(), packet.getLength(), StandardCharsets.UTF_8).trim();
+                String message = new String(packet.getData(), packet.getOffset(), packet.getLength(),
+                        StandardCharsets.UTF_8).trim();
                 String senderHost = packet.getAddress().getHostAddress();
                 int senderPort = packet.getPort();
                 int localPort = activeSocket.getLocalPort();
@@ -129,8 +130,7 @@ public class UdpDiscoveryServer implements Runnable {
                         masterLanIp + ":" + localPort,
                         packet.getLength(),
                         "Discovery Probe Received",
-                        message
-                ));
+                        message));
 
                 if (message.startsWith(MAGIC_REQUEST)) {
                     String responsePayload = MAGIC_RESPONSE_PREFIX + masterLanIp + "|" + masterRmiPort;
@@ -138,8 +138,7 @@ public class UdpDiscoveryServer implements Runnable {
 
                     DatagramPacket responsePacket = new DatagramPacket(
                             responseBytes, responseBytes.length,
-                            packet.getAddress(), senderPort
-                    );
+                            packet.getAddress(), senderPort);
                     try {
                         activeSocket.send(responsePacket);
                         packetLogger.log(new NetworkPacketLogDTO(
@@ -148,8 +147,7 @@ public class UdpDiscoveryServer implements Runnable {
                                 senderHost + ":" + senderPort,
                                 responseBytes.length,
                                 "Discovery Response Sent",
-                                responsePayload
-                        ));
+                                responsePayload));
                     } catch (Exception sendEx) {
                         if (running.get()) {
                             logger.warn("Failed to send discovery response to {}:{}: {}",

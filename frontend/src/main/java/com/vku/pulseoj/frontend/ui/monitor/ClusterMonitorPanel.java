@@ -7,6 +7,9 @@ import com.vku.pulseoj.backend.master.MasterBackendController;
 import com.vku.pulseoj.common.dto.NetworkPacketLogDTO;
 import com.vku.pulseoj.common.dto.WorkerMetricsDTO;
 import com.vku.pulseoj.common.enums.WorkerStatus;
+import com.vku.pulseoj.frontend.ui.theme.PulseComponents;
+import com.vku.pulseoj.frontend.ui.theme.PulseIcons;
+import com.vku.pulseoj.frontend.ui.theme.PulseTheme;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.BorderFactory;
@@ -37,26 +40,27 @@ public class ClusterMonitorPanel extends JPanel implements ClusterMonitorListene
     private final JPanel cardsContainer = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 15));
     private final NetworkInspectorPanel inspectorPanel = new NetworkInspectorPanel();
 
-    private final JLabel lblClusterStats = new JLabel("Tổng Máy Chấm: 0  |  ● Trực Tuyến: 0 (Đang Bận: 0)  |  × Mất Kết Nối: 0");
-    private final JButton btnStressTest = new JButton("► Thử Nghiệm Bắn Tải (20 Bài Nộp Đồng Thời)");
+    private final PulseComponents.PillLabel lblClusterStats = new PulseComponents.PillLabel("Tổng Máy Chấm: 0  |  Trực Tuyến: 0 (Đang Bận: 0)  |  Mất Kết Nối: 0");
+    private final JButton btnStressTest = new JButton("Thử Nghiệm Bắn Tải (20 Bài Nộp Đồng Thời)");
 
     public ClusterMonitorPanel(MasterBackendController controller) {
         this.controller = controller;
         this.stressTestGenerator = new StressTestGenerator(controller);
-        setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        setLayout(new BorderLayout(12, 12));
+        setBackground(PulseTheme.BG_CANVAS);
+        setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
-        cardsContainer.setBackground(new Color(248, 250, 252));
+        cardsContainer.setBackground(PulseTheme.BG_SUBTLE);
 
         // 1. Top Header & Stress Test bar
-        JPanel headerPanel = new JPanel(new MigLayout("insets 4 8 8 8, gap 15, fillx", "[grow][]", "[]"));
-        lblClusterStats.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        lblClusterStats.setForeground(new Color(30, 41, 59));
+        JPanel headerPanel = new JPanel(new MigLayout("insets 0, gap 14, fillx", "[grow][]", "[]"));
+        headerPanel.setOpaque(false);
+        lblClusterStats.setPillStyle(PulseTheme.BG_SURFACE, PulseTheme.TEXT_SECONDARY, PulseTheme.BORDER_LIGHT, PulseTheme.PURPLE);
+        lblClusterStats.setFont(PulseTheme.FONT_LABEL);
         headerPanel.add(lblClusterStats, "align left");
 
-        btnStressTest.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnStressTest.setBackground(new Color(124, 58, 237)); // Purple-600
-        btnStressTest.setForeground(Color.WHITE);
+        PulseTheme.stylePurpleButton(btnStressTest);
+        PulseTheme.setIcon(btnStressTest, PulseIcons.bolt(14, Color.WHITE));
         btnStressTest.setToolTipText("Giả lập 20 thí sinh nộp bài cùng lúc để kiểm chứng điều phối tải (Load Balancing) giữa các Worker");
         btnStressTest.addActionListener(e -> runDistributedStressTest());
         headerPanel.add(btnStressTest, "align right");
@@ -65,11 +69,18 @@ public class ClusterMonitorPanel extends JPanel implements ClusterMonitorListene
 
         // 2. Center: Split Pane (Top: Worker Cards; Bottom: Network Inspector)
         JScrollPane cardsScroll = new JScrollPane(cardsContainer);
-        cardsScroll.setBorder(BorderFactory.createTitledBorder("Thẻ Trạng Thái Cụm Máy Chấm Thời Gian Thực (UDP Telemetry :8889 — Ngưỡng Timeout: 6s)"));
-        cardsScroll.getViewport().setBackground(new Color(248, 250, 252));
+        PulseTheme.styleBorderlessScrollPane(cardsScroll);
+        cardsScroll.getViewport().setBackground(PulseTheme.BG_SUBTLE);
 
-        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, cardsScroll, inspectorPanel);
-        split.setDividerLocation(245);
+        PulseComponents.SectionCard cardsSection = new PulseComponents.SectionCard(
+                "Thẻ Trạng Thái Cụm Máy Chấm Thời Gian Thực (UDP Telemetry :8889 — Ngưỡng Timeout: 6s)",
+                PulseIcons.activity(15, PulseTheme.PURPLE),
+                cardsScroll
+        );
+
+        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, cardsSection, inspectorPanel);
+        PulseTheme.styleSplitPane(split);
+        split.setDividerLocation(270);
         split.setResizeWeight(0.48);
         add(split, BorderLayout.CENTER);
     }
@@ -128,7 +139,7 @@ public class ClusterMonitorPanel extends JPanel implements ClusterMonitorListene
         }
 
         lblClusterStats.setText(String.format(
-                "Tổng Máy Chấm: %d  |  ● Trực Tuyến: %d (Đang Chấm: %d)  |  × Mất Kết Nối: %d",
+                "Tổng Máy Chấm: %d  |  Trực Tuyến: %d (Đang Chấm: %d)  |  Mất Kết Nối: %d",
                 total, online, busy, offline
         ));
     }
